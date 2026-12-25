@@ -42,13 +42,13 @@ async function launch(){
  if(started||innerHeight>=innerWidth)return;
  started=true;
  const loader=document.createElement('script');
- loader.src=path+'loader.js?v=18';loader.onerror=fail;
+ loader.src=path+'loader.js?v=20';loader.onerror=fail;
  loader.onload=async()=>{
   try{
    // Cap at roughly 1.65 megapixels on retina screens.
    const scale=Math.min(devicePixelRatio,2.5,Math.sqrt(1650000/(game.clientWidth*game.clientHeight)));
    instance=await createUnityInstance(game,{companyName:"Regal d'aniversari",productName:'A salvar vides',productVersion:'2.0',
-    devicePixelRatio:scale,dataUrl:path+'data?v=18',codeUrl:path+'wasm?v=18',frameworkUrl:path+'framework.js?v=18',
+    devicePixelRatio:scale,dataUrl:path+'data?v=20',codeUrl:path+'wasm?v=20',frameworkUrl:path+'framework.js?v=20',
     showBanner:(message,type)=>type==='error'?fail(message):console.warn(message)},p=>document.querySelector('progress').value=p);
    splash.hidden=true;game.focus({preventScroll:true})
   }catch(e){fail(e)}

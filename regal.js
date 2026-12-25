@@ -27,7 +27,7 @@ for(const target of [panel,open])for(const event of ['touchstart','touchmove','t
 async function unpack(){
  const raw=Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0))
  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
- const r=await fetch('record.bin?v=18')
+ const r=await fetch('record.bin?v=19')
  if(!r.ok)throw Error()
  const a=new Uint8Array(await r.arrayBuffer())
  const bytes=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.subarray(0,12)},key,a.subarray(12)))

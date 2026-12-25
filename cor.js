@@ -4,7 +4,45 @@ box.id='cor';box.hidden=true
 document.body.append(box)
 const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
 const polar=(a,r)=>[300+r*Math.cos(a*Math.PI/180),202+r*Math.sin(a*Math.PI/180)]
-const thread=(x,y,j)=>seq(17,i=>'<path d="M'+(x+6*Math.sin(i))+' '+(y+i%4)+' Q'+(x+(j-x)*.24+i-9)+' 239 '+(j+i*3-25)+' '+(179+Math.sin(i*.32)*6)+'"/>')
+// Small bundles fan out to the free edge of each valve.
+const thread=(x,y,j)=>seq(9,i=>{
+ const end=j+3.1*(i-4)
+ return '<path d="M'+(x+2*Math.sin(i))+' '+(y+i%3)+' Q'+(.54*x+.46*end+3*Math.sin(i))+' 211 '+end+' '+(188+Math.cos(i*.8)*4)+'"/>'
+})
+// Layered contours keep the smaller branches legible without SVG blur filters.
+function vessel(d,width,venous=false){
+ const shades=venous?['#252038','#394769','#6589a0','#b6d5dc']:['#4e1727','#942f3a','#d66054','#ffb18a']
+ return '<g fill="none">'+[1.23,1,.69,.19].map((k,i)=>
+  '<path d="'+d+'" stroke="'+shades[i]+'" stroke-width="'+width*k+'" opacity="'+[.43,1,1,.71][i]+'" transform="translate('+width*[.06,0,-.055,-.15][i]+' '+width*[.11,0,-.085,-.23][i]+')"/>').join('')+'</g>'
+}
+const vessels=[
+ ['M307 125C304 92 299 55 345 54C384 53 393 81 396 119',31],
+ ['M335 55Q333 40 325 31M352 53L354 29M370 61Q378 45 390 38',12],
+ ['M209 129Q197 94 197 48',28,true],
+ ['M258 163C244 105 273 78 312 85Q345 90 407 78',22,true],
+ ['M382 127L450 103M389 143L454 135',15],
+ ['M220 130L159 108',13],
+]
+const coronaries=[
+ ['M287 108Q273 138 227 149T169 191Q161 219 188 249',5.5],
+ ['M236 147Q218 156 206 148T176 146M171 187Q164 169 176 157M174 228Q171 250 210 272',2.4],
+ ['M286 113C264 148 280 169 286 197C290 222 286 249 308 275S335 317 359 331',5.3],
+ ['M284 131Q269 156 279 182C295 224 279 244 301 276S334 327 357 335',3.3,true],
+ ['M285 184Q277 201 262 209M292 245Q281 258 270 261M313 282Q321 281 332 300M324 303Q314 306 303 303M337 318L355 319',1.8],
+ ['M319 105Q361 77 400 119C421 143 420 166 429 190S428 252 411 288Q395 314 388 326',5.1],
+ ['M326 101Q369 72 405 115T434 187C446 229 427 266 423 276',3.5,true],
+ ['M414 143Q429 158 432 178M427 200Q416 211 418 225M415 277Q403 278 395 302M413 287Q414 299 404 307M392 322L372 337',2.35],
+ ['M196 263Q228 302 284 309Q309 313 335 331',3.3,true],
+ ['M231 289Q238 299 263 309M271 307L287 318M198 265L194 255',1.6]
+]
+const mitralRim=[
+ ['M127 185C116 258 161 292 211 315C253 334 308 343 364 328S443 288 466 255',5.4],
+ ['M125 204Q125 255 167 285Q252 351 367 333T472 242',3.1,true],
+ ['M179 299Q188 300 192 286M220 320Q200 306 211 298M278 335Q263 324 263 310M373 325Q397 307 394 292M425 296Q423 279 442 264',2.15],
+ ['M177 129Q217 82 256 84M352 81Q440 90 466 183',4,true],
+ ['M183 131Q227 85 249 90M352 87Q419 93 451 166M420 120L437 125M225 96L240 97',2.45]
+]
+const network=paths=>paths.map(args=>vessel(...args)).join('')
 box.innerHTML=`<style>
 #cor{position:fixed;inset:0;display:grid;grid-template-columns:1fr clamp(132px,22vw,260px);background:#031019;color:#ecf8ff;font:600 clamp(12px,3.8vh,19px) system-ui;padding:env(safe-area-inset-top) max(6px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px,env(safe-area-inset-left));overflow:hidden}
 #cor[hidden],#cor [hidden]{display:none!important}
@@ -19,10 +57,8 @@ box.innerHTML=`<style>
 #cor text{font:600 14px system-ui;fill:#edfaff;stroke:#0b1721;paint-order:stroke;stroke-width:3px;stroke-linejoin:round;text-anchor:middle}
 #cor path{stroke-linecap:round;stroke-linejoin:round}
 #cor .fine{stroke:#99c9ce;stroke-width:1;fill:none}
-#cor .beat{transform-origin:300px 202px;animation:beat27 var(--beat,.85s) infinite}
-@keyframes beat27{0%,32%,100%{transform:scale(1)}14%{transform:scale(1.018,.976)}}
-#cor .flow>g{transform-box:fill-box;transform-origin:center;animation:open22 var(--beat,.8s) infinite}
-@keyframes open22{0%,24%,100%{transform:scaleY(1)}45%,79%{transform:scaleY(.16)}}
+#cor .beat,#cor .roots{will-change:transform}
+#cor .flow>g{transform-box:fill-box;transform-origin:center}
 #cor .enter{transform-origin:center;animation:in27 .55s ease-out}
 @keyframes in27{from{transform:scale(.62);opacity:.2}}
 #cor #tip27{font-size:.87em;color:#bbd9e8;line-height:1.3}
@@ -31,45 +67,79 @@ box.innerHTML=`<style>
 </style>
 <article><svg viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
 <defs>
-<radialGradient id="muscle" cx=".35" cy=".36" r=".7"><stop stop-color="#f8a18e"/><stop offset=".48" stop-color="#bf5151"/><stop offset=".83" stop-color="#873343"/><stop offset="1" stop-color="#3d1426"/></radialGradient>
-<radialGradient id="pit"><stop stop-color="#110e1b"/><stop offset=".69" stop-color="#4f1629"/><stop offset="1" stop-color="#a34949"/></radialGradient>
-<linearGradient id="cusp" x2=".28" y2="1"><stop stop-color="#9a4742"/><stop offset=".34" stop-color="#db8e78"/><stop offset=".81" stop-color="#ffd7b1"/><stop offset="1" stop-color="#d99783"/></linearGradient>
+<radialGradient id="muscle" cx=".35" cy=".29" r=".75" fx=".31" fy=".18">
+ <stop stop-color="#f8b89e"/><stop offset=".23" stop-color="#e68470"/><stop offset=".51" stop-color="#b74449"/><stop offset=".83" stop-color="#7e293a"/><stop offset=".96" stop-color="#451b30"/><stop offset="1" stop-color="#2a1526"/>
+</radialGradient>
+<radialGradient id="pit" cx=".51" cy=".4" r=".61"><stop stop-color="#200e20"/><stop offset=".48" stop-color="#451627"/><stop offset=".76" stop-color="#742436"/><stop offset=".92" stop-color="#b35450"/><stop offset="1" stop-color="#e5977b"/></radialGradient>
+<radialGradient id="cusp" cx=".47" cy=".48" r=".57"><stop stop-color="#ffdfb6"/><stop offset=".36" stop-color="#efb598"/><stop offset=".69" stop-color="#cb7e69"/><stop offset=".95" stop-color="#8f4241"/><stop offset="1" stop-color="#5a2131"/></radialGradient>
+<radialGradient id="thorax"><stop stop-color="#0b0914"/><stop offset=".64" stop-color="#21101d"/><stop offset=".79" stop-color="#4f2636"/><stop offset=".87" stop-color="#301925"/><stop offset="1" stop-color="#080f1c"/></radialGradient>
+<radialGradient id="shadow27"><stop stop-color="#08030e"/><stop offset=".72" stop-color="#0d0512" stop-opacity=".87"/><stop offset="1" stop-color="#0d0512" stop-opacity="0"/></radialGradient>
+<linearGradient id="depth27" x2="0" y2="1"><stop stop-color="#ffe2c8" stop-opacity=".45"/><stop offset=".4" stop-color="#f7c7ae" stop-opacity="0"/><stop offset=".8" stop-color="#320e22" stop-opacity=".26"/><stop offset="1" stop-color="#210c21" stop-opacity=".63"/></linearGradient>
+<linearGradient id="papillary" x2="1" y2=".22"><stop stop-color="#672338"/><stop offset=".32" stop-color="#cd6c61"/><stop offset=".43" stop-color="#efa98b"/><stop offset=".7" stop-color="#a3494a"/><stop offset="1" stop-color="#621d30"/></linearGradient>
 <linearGradient id="steel" x2=".8" y2=".8"><stop stop-color="#536476"/><stop offset=".32" stop-color="#faffff"/><stop offset=".56" stop-color="#7692a7"/><stop offset=".8" stop-color="#d9ebf7"/><stop offset="1" stop-color="#516070"/></linearGradient>
 <pattern id="grain" width="32" height="32" patternUnits="userSpaceOnUse">${seq(60,i=>'<circle cx="'+i*7.7%32+'" cy="'+i*i*3.1%32+'" r=".65" fill="#ffe2c4" opacity=".19"/>')}</pattern>
-<path id="organ" d="M274 89C224 49 159 84 163 145C127 204 164 280 238 307C292 324 335 355 381 349C439 329 467 179 404 107Q380 66 321 85Z"/>
+<path id="organ" d="M277 100C238 49 155 79 160 147C137 206 163 271 231 302C270 320 297 318 336 341C373 363 397 354 420 313C446 265 457 196 424 149C418 98 367 70 320 94Q301 106 277 100Z"/>
 <path id="anterior" d="M181 203Q204 92 299 111Q401 93 419 201Q369 181 334 207Q301 230 265 206Q224 181 181 203Z"/>
 <path id="post" d="M181 203Q206 182 258 211Q297 240 343 211Q387 181 419 201Q432 262 366 278Q304 323 238 282Q176 259 181 203Z"/>
+<clipPath id="wall27"><use href="#organ"/></clipPath>
+<clipPath id="ring27"><path d="M111 210C104 114 193 57 275 66Q310 79 356 65C452 77 518 160 478 254C446 333 340 369 227 340C142 316 115 264 111 210Z"/></clipPath>
+<pattern id="fibres27" width="57" height="42" patternUnits="userSpaceOnUse" patternTransform="rotate(-26)">
+ ${seq(14,i=>'<path d="M0 '+i*3+'q13 '+(i%5-3)+' 28 0t29 0" fill="none" stroke="'+(i%3?'#ffc9a7':'#421327')+'" stroke-width="'+(.45+i%3*.38)+'" opacity=".14"/>')}
+</pattern>
 </defs>
-<g id="overview" class="enter"><g class="beat">
-<g fill="none" stroke-width="31"><path stroke="#b8514b" d="M310 143C282 44 367 23 389 91L403 135"/><path stroke="#98423e" stroke-width="13" d="M334 62L326 37M354 61L356 34M373 73L388 44"/>
-<path stroke="#426681" d="M203 246L198 53M253 196Q242 76 309 84L406 84"/><path stroke="#df7964" stroke-width="17" d="M363 128L447 103M378 141L450 134M319 132L275 97"/></g>
-<use href="#organ" fill="url(#muscle)" stroke="#fa9a7c" stroke-width="2"/>
-<use href="#organ" fill="url(#grain)"/>
-<path fill="url(#pit)" d="M188 157Q172 82 242 103Q278 115 264 163L237 189L201 183Z M325 163Q307 98 363 101Q421 106 407 162L382 181L335 179Z M182 188Q154 254 271 296Q304 315 342 317Q282 263 277 187L225 197Z M302 188C287 260 360 328 383 317Q425 260 408 187L351 201Z"/>
-<g fill="none" stroke="#cf7363" stroke-width="3" opacity=".65">${seq(13,i=>'<path d="M'+(186+i*5)+' '+(221+i*5)+' q18 3 35 25M'+(362+i*3)+' '+(304-i*6)+' q22 -23 7 -39"/>')}</g>
-<g fill="url(#muscle)" stroke="#d87d68" stroke-width="1.5"><path d="M330 275Q309 220 335 230L363 300ZM386 297L383 236Q408 205 404 266Z M219 266L213 231Q225 214 244 275Z M266 280L251 226Q267 210 284 286Z"/></g>
-<g stroke="#efc7a6" stroke-width=".76" fill="none" opacity=".8">${thread(331,232,341)+thread(391,235,381)+thread(220,232,213)+thread(261,230,252)}</g>
-<g fill="url(#cusp)" stroke="#ffd0ad" stroke-width="2"><path d="M184 171Q208 166 221 198L236 182L253 199L272 160Q225 180 184 171Z"/><path d="M310 159Q330 150 359 191Q389 153 413 162L383 196L360 192L334 202Z"/></g>
-<path d="M289 152Q273 220 306 268" fill="none" stroke="#ffc2a3" opacity=".45" stroke-width="5"/>
+<!-- Quiet intercostal shadows behind the pericardium. -->
+<g aria-hidden="true">
+ <ellipse cx="300" cy="205" rx="298" ry="237" fill="url(#thorax)"/>
+ ${[-1,1].map(side=>'<g transform="translate(300 0) scale('+side+' 1)" fill="none" opacity=".4">'+seq(6,i=>'<path d="M148 '+(49+i*51)+' q56 -10 102 30" stroke="#99605d" stroke-width="16" opacity=".4"/><path d="M150 '+(45+i*51)+' q56 -10 102 30" stroke="#ebbf9f" stroke-width="3" opacity=".29"/>')+'</g>').join('')}
+ <ellipse cx="300" cy="216" rx="238" ry="190" fill="url(#shadow27)"/>
 </g>
-<g class="fine"><path d="M139 119H183L214 133M135 211H216M146 286L233 260M455 142L371 131M452 253L379 237M447 309L391 266M439 54L375 68M148 60L196 65"/></g>
+<g id="overview" class="enter">
+<g class="roots">${network(vessels)}</g>
+<g class="beat">
+<use href="#organ" fill="#100815" opacity=".57" transform="translate(5 10)"/>
+<use href="#organ" fill="url(#muscle)" stroke="#d07c6d" stroke-width="1.5"/>
+<g clip-path="url(#wall27)">
+ <use href="#organ" fill="url(#fibres27)"/>
+ <use href="#organ" fill="url(#grain)" opacity=".55"/>
+ <path d="M168 151Q157 81 231 80M335 92Q388 76 412 130" fill="none" stroke="#ffe0bd" stroke-width="4" opacity=".45"/>
+ ${network(coronaries)}
+ <use href="#organ" fill="url(#depth27)" opacity=".52"/>
+</g>
+<path fill="url(#pit)" d="M188 157Q172 82 242 103Q278 115 264 163L237 189L201 183Z M325 163Q307 98 363 101Q421 106 407 162L382 181L335 179Z M182 188Q154 254 271 296Q304 315 342 317Q282 263 277 187L225 197Z M308 188C299 246 357 320 379 313Q411 261 405 187L351 201Z"/>
+<g fill="none" stroke="#cf7363" stroke-width="3" opacity=".65">${seq(13,i=>'<path d="M'+(186+i*5)+' '+(221+i*5)+' q18 3 35 25M'+(362+i*3)+' '+(304-i*6)+' q22 -23 7 -39"/>')}</g>
+<g fill="url(#papillary)" stroke="#d87d68" stroke-width="1.5"><path d="M330 275Q309 220 335 230L363 300ZM386 297L383 236Q408 205 404 266Z M219 266L213 231Q225 214 244 275Z M266 280L251 226Q267 210 284 286Z"/></g>
+<g stroke="#ffe3c3" stroke-width="1.06" fill="none" opacity=".8">${thread(331,232,341)+thread(391,235,381)+thread(220,232,213)+thread(261,230,252)}</g>
+<g fill="url(#cusp)" stroke="#ffd0ad" stroke-width="2"><path d="M184 171Q208 166 221 198L236 182L253 199L272 160Q225 180 184 171Z"/><path d="M310 159Q330 150 359 191Q389 153 413 162L383 196L360 192L334 202Z"/></g>
+<path d="M294 163C280 219 307 282 354 313" fill="none" stroke="#ffc2a3" opacity=".32" stroke-width="5"/>
+</g>
+<g class="fine"><path d="M139 119H183L214 133M135 211H176L218 190M146 286L233 260M455 142L371 131M452 253L379 237M447 309L391 266M302 329L314 279M439 54L375 68M148 60L196 65"/></g>
 <text x="81" y="115">Aurícula dreta</text><text x="73" y="207">Tricúspide</text><text x="81" y="282">Ventricle dret</text>
 <text x="514" y="138">Aurícula esquerra</text><text x="516" y="249">Cordes tendinoses</text><text x="516" y="305">Múscul papil·lar</text>
 <text x="465" y="50">Aorta</text><text x="86" y="56">Vena cava superior</text>
-<text x="354" y="283">VE</text><text x="300" y="342">Septe interventricular</text>
+<text x="354" y="283">VE</text><text x="300" y="343">Septe interventricular</text>
 <g id="access"></g></g>
 <g id="detail">
 <g class="beat">
-<ellipse cx="300" cy="205" rx="191" ry="145" fill="url(#muscle)"/>
-${seq(30,i=>'<ellipse cx="300" cy="205" rx="'+(134+i*1.72)+'" ry="'+(102+i*1.18)+'" fill="none" stroke="'+(i%2?'#ffb99b':'#621228')+'" opacity=".14" stroke-width="'+(1+i%3)+'" transform="rotate('+(i%7-3)+' 300 205)"/>')}
-<ellipse cx="300" cy="205" rx="186" ry="143" fill="url(#grain)"/>
+<g clip-path="url(#ring27)">
+ <rect x="95" y="52" width="410" height="310" fill="url(#muscle)"/>
+ <rect x="95" y="52" width="410" height="310" fill="url(#fibres27)"/>
+ ${seq(25,i=>'<path d="M'+(167-i*2.7)+' 179C'+(128-i*1.15)+' 317 360 '+(366+i*2.8)+' '+(426+i*3.1)+' 223" fill="none" stroke="'+(i%2?'#ffcdaf':'#41142a')+'" stroke-width="'+(1+i%4)+'" opacity=".16" transform="rotate('+(i%5-2)+' 300 205)"/>')}
+ ${network(mitralRim)}
+ <rect x="95" y="52" width="410" height="310" fill="url(#grain)" opacity=".52"/>
+ <rect x="95" y="52" width="410" height="310" fill="url(#depth27)" opacity=".67"/>
+ <ellipse cx="305" cy="212" rx="156" ry="120" fill="url(#shadow27)"/>
+</g>
 <ellipse cx="145" cy="139" rx="24" ry="37" fill="url(#pit)" transform="rotate(32 145 139)"/>
 <circle cx="300" cy="73" r="44" fill="url(#pit)" stroke="#c67668" stroke-width="6"/>
 ${seq(3,i=>'<path d="M300 73Q273 64 269 55Q299 24 331 55Q314 61 300 73" fill="url(#cusp)" stroke="#fac39e" transform="rotate('+i*120+' 300 73)"/>')}
 <path d="M181 203Q191 99 300 107Q416 100 419 201Q425 292 300 299Q172 287 181 203" fill="url(#pit)" stroke="#edaf89" stroke-width="10"/>
+<path d="M186 211C195 304 378 341 418 224" fill="none" stroke="#f7b39a" stroke-width="3" opacity=".53"/>
 <g id="leaflets"><use href="#anterior" fill="url(#cusp)"/><use href="#post" fill="url(#cusp)"/>
 <use href="#anterior" fill="url(#grain)"/><use href="#post" fill="url(#grain)"/>
-${seq(42,i=>'<path d="M'+(199+i*4.9)+' '+(180-64*Math.sin(i/41*Math.PI)**.45)+' Q'+(225+i*3.6)+' 160 '+(207+i*4.5)+' '+(191+24*Math.sin(i/41*Math.PI)**4)+'" fill="none" opacity=".3" stroke="#fff1d2"/>')}
+${seq(42,i=>'<path d="M'+(199+i*4.9)+' '+(180-64*Math.sin(i/41*Math.PI)**.45)+' Q'+(225+i*3.6)+' 160 '+(207+i*4.5)+' '+(191+24*Math.sin(i/41*Math.PI)**4)+'" fill="none" opacity=".19" stroke="#fff1d2"/>')}
+<use href="#post" fill="url(#depth27)"/>
+<path d="M181 203Q216 182 263 207T340 207Q384 181 419 201" fill="none" stroke="#602333" stroke-width="3"/>
+<path d="M187 198Q219 181 263 204T340 204Q384 179 414 198" fill="none" stroke="#ffe7bc" stroke-width="2"/>
 <path d="M242 280Q261 260 255 214M357 281Q338 251 348 210" stroke="#854035" stroke-width="4" fill="none"/>
 <path d="M255 212Q292 235 348 210Q314 184 284 197Z" fill="#4a1823" stroke="#ecad93"/>
 <g><text x="228" y="172">A1</text><text x="300" y="151">A2</text><text x="371" y="172">A3</text><text x="221" y="235">P1</text><text x="300" y="260">P2</text><text x="377" y="235">P3</text></g></g>
@@ -229,7 +299,7 @@ function follow(a,b){
 function paint(){
  const open=phase===2,remove=phase===3
  q('#overview').style.display=open?'':'none'
- for(const el of q('#overview').children)if(el.id!=='access'&&!el.classList.contains('beat'))el.style.display=open&&n<2?'none':''
+ for(const el of q('#overview').children)if(el.matches('text,.fine'))el.style.display=open&&n<2?'none':''
  q('#detail').style.display=open?'none':''
  q('#leaflets').style.display=remove&&n<3?'':'none'
  q('#phase27').textContent=open?'03 · Accés':remove?'04 · Extracció':'05 · Implantació'
@@ -377,7 +447,31 @@ svg.onpointercancel=()=>{
 q('#ajuda').onpointerdown=()=>{if(!waiting){waiting=true;cmd=3;paint()}}
 q('#pause27').onpointerdown=()=>{cmd=4;stop()}
 for(const type of ['touchstart','touchmove','touchend','touchcancel'])window.addEventListener(type,e=>{if(document.getElementById("sutura")?.contains(e.target)||box.contains(e.target)||document.getElementById("via")?.contains(e.target)){e.stopImmediatePropagation();e.preventDefault()}},{capture:true,passive:false})
-let previousTime=0
+// Integrate phase so changes in the monitor rate never restart a contraction.
+let previousTime=0,cycle=0
+const roots=q('.roots'),section=q('#overview .beat'),closeup=q('#detail .beat')
+function pulse(dt,rate){
+ cycle=(cycle+dt*(rate>0?rate:72)/60)%1
+ const ramp=(a,b)=>{
+  const t=Math.max(0,Math.min(1,(cycle-a)/(b-a)))
+  return t*t*(3-2*t)
+ }
+ const systole=ramp(.09,.34)-ramp(.38,.72)
+ const atria=ramp(0,.08)-ramp(.09,.26)
+ const recoil=ramp(.62,.77)-ramp(.77,1)
+ const twist=systole-.14*recoil
+ if(phase===2){
+  roots.setAttribute('transform','translate(0 '+(2.4*atria+1.6*systole)+')')
+  section.setAttribute('transform','translate(300 148) rotate('+(-1.3*twist)+') scale('+(1-.032*twist+.008*atria)+' '+(1-.053*twist-.009*atria)+') translate(-300 -148)')
+ }else{
+  closeup.setAttribute('transform','translate(300 202) rotate('+(-.58*twist)+') scale('+(1-.015*twist)+' '+(1-.024*twist+.006*atria)+') translate(-300 -202)')
+  if(checking>0){
+   const closed=ramp(.03,.11)-ramp(.42,.52)
+   for(const disc of valve.querySelectorAll('.flow>g'))disc.style.transform='scaleY('+(.16+.84*closed)+')'
+  }
+ }
+}
+
 window.heartView=(p,step,s,stress,rate,ox,bp,low)=>{
  const stitch=window.sutureView?.(p===5&&s===3,step,p===5&&s!==0); if(p===5){box.hidden=true;stop();mode="";phase=0;cmd=0;return stitch??-1}
  const now=performance.now(),dt=Math.min(.09,(now-previousTime)/1000);previousTime=now
@@ -417,7 +511,7 @@ window.heartView=(p,step,s,stress,rate,ox,bp,low)=>{
  const out=q('output')
  out.textContent='FC   '+Math.round(rate)+' bpm\nSpO₂   '+Math.round(ox)+' %\nPA   '+Math.round(bp)+'/'+Math.round(low)+'\n'+(stress>45?'Sanz · Alerta':stress>29?'En descens':'Estable')+'\nSanz: '+Math.min(62,Math.floor(stress))+'/62'
  out.style.color=stress>45?'#ff8b79':stress>29?'#ffcf68':mint
- box.style.setProperty('--beat',60/rate+'s')
+ pulse(dt,rate)
  const result=cmd||(bad?5:0);cmd=0;return result
 }
 })()

@@ -20,9 +20,46 @@ panel.innerHTML=`<style>
 @media (orientation:portrait){#regal27 nav{margin-bottom:2vh}}
 </style><figure><img hidden alt="Informe clínic d’aniversari"><p>Preparem el teu informe…</p></figure>
 <nav><small hidden>Gira el mòbil en vertical<br>per llegir-lo millor</small><a hidden download="Informe-aniversari.png">Descarrega</a><button hidden id="envia27">Comparteix</button><button hidden id="torna27">Reintenta</button><button id="surt27">Resultats</button></nav>`
-document.body.append(panel,open)
+const notice=document.createElement('div')
+notice.id='avis27'
+notice.hidden=true
+notice.setAttribute('role','dialog')
+notice.setAttribute('aria-modal','true')
+notice.setAttribute('aria-labelledby','assumpte27')
+notice.innerHTML=`<style>
+#avis27{position:absolute;inset:0;z-index:105;display:grid;place-items:center;padding:var(--marges);background:radial-gradient(ellipse at 50% 40%,#095860ec,#05182cfb 82%);animation:fade27 .45s ease-out}
+#avis27[hidden]{display:none}
+#avis27 article{position:relative;width:min(92%,35em);max-height:100%;overflow:auto;touch-action:pan-y;color:#103342;background:linear-gradient(130deg,#fffefa,#f1f8f6);font:500 clamp(13px,4.4vmin,20px)/1.3 system-ui;border-radius:1em;padding:1.2em 1.65em 1.3em;box-shadow:0 1.2em 3em #00111d88,0 -1px 0 #fff;animation:notify27 .78s cubic-bezier(.16,.9,.29,1) both}
+#avis27 article:before{content:'';position:absolute;inset:0 0 auto;height:.28em;background:#33c5aa}
+#avis27 h2{margin:0;display:flex;align-items:center;gap:.7em;font-size:1.06em;letter-spacing:.035em;font-weight:790;color:#075859}
+#avis27 h2 span{font-size:1.9em;line-height:1.15}
+#avis27 svg{display:block;width:100%;height:1.6em;margin:.27em 0;fill:none;stroke:#269887;stroke-width:1.7;stroke-linejoin:round;stroke-dasharray:1;animation:pulseLine27 1.12s .18s ease-out both}
+#avis27 p{margin:.32em 0}
+#avis27 p span{display:inline-block;width:5.7em;color:#456371}
+#avis27 b{font-weight:730}
+#avis27 p+p b{color:#aa3548}
+#avis27 button{display:block;width:100%;cursor:pointer;color:#fff;background:#076966;font:710 1.04em system-ui;border:0;border-radius:.68em;min-height:42px;padding:.65em;margin-top:1.1em;box-shadow:0 .22em .55em #00615026;touch-action:manipulation}
+#avis27 button:active{background:#064d51;transform:scale(.99)}
+#regal27{animation:fade27 .5s ease-out}
+#regal27 img{animation:unfold27 1s cubic-bezier(.18,.75,.22,1) both}
+@keyframes fade27{from{opacity:0}}
+@keyframes notify27{from{opacity:0;transform:translateY(-1.6em) scale(.96)}}
+@keyframes pulseLine27{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes unfold27{from{opacity:0;transform:perspective(900px) translateY(5%) rotateX(7deg) scale(.92)}to{opacity:1;transform:none}}
+@media(max-height:300px),(max-width:500px){#avis27 article{padding:.86em 1em}#avis27 button{margin-top:.65em}}
+@media(prefers-reduced-motion:reduce){#avis27,#avis27 article,#avis27 svg,#regal27,#regal27 img{animation:none}}
+</style>
+<article>
+<h2 id="assumpte27"><span>📩</span> NOU INFORME CLÍNIC PENDENT DE REVISAR</h2>
+<svg viewBox="0 0 480 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 16H333q6 -9 12 0h14l5 4 6 -18 7 26 6 -12h13q10 -15 20 0H480"/></svg>
+<p><span>Remitent:</span> <b>Aniol Cortada</b></p>
+<p><span>Prioritat:</span> <b>Molt urgent ❤️</b></p>
+<button type="button">Obrir informe</button>
+</article>`
+document.body.append(panel,open,notice)
+const read=notice.querySelector('button')
 const q=s=>panel.querySelector(s),pic=q('img'),status=q('p'),save=q('a'),share=q('#envia27'),retry=q('#torna27')
-for(const target of [panel,open])for(const event of ['touchstart','touchmove','touchend','touchcancel','pointerdown','pointerup','keydown','keyup'])
+for(const target of [panel,open,notice])for(const event of ['touchstart','touchmove','touchend','touchcancel','pointerdown','pointerup','keydown','keyup'])
  target.addEventListener(event,e=>e.stopPropagation())
 async function unpack(){
  const raw=Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0))
@@ -140,11 +177,21 @@ share.onclick=async()=>{
  try{await navigator.share({files:[file]})}
  catch(e){if(e.name!=='AbortError'){share.hidden=true;save.focus()}}
 }
-function reveal(){open.hidden=true;panel.hidden=false;load()}
+function reveal(){
+ notice.hidden=open.hidden=true
+ panel.hidden=false
+ load()
+ q('#surt27').focus({preventScroll:true})
+}
+read.onclick=reveal
 retry.onclick=load
 open.onclick=reveal
 q('#surt27').onclick=()=>{panel.hidden=true;open.hidden=false;document.getElementById('game').focus({preventScroll:true})}
-window.birthdayReport=show=>{if(show)reveal();else panel.hidden=open.hidden=true}
+window.birthdayReport=show=>{
+ panel.hidden=open.hidden=true
+ notice.hidden=!show
+ if(show)read.focus({preventScroll:true})
+}
 // Prepare the file during the quiz without revealing the surprise.
 new MutationObserver(()=>{if(!document.getElementById('mir').hidden)load()})
  .observe(document.getElementById('mir'),{attributes:true,attributeFilter:['hidden']})

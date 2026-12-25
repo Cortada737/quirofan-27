@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>A salvar vides · Quiròfan 27</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-title" content="Quiròfan 27">
+<meta name="theme-color" content="#06192c">
+<style>
+*{box-sizing:border-box;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%;color-scheme:dark;margin:0;overflow:hidden;background:#06192c;color:#f6fcff;font:600 16px system-ui}
+html{background-color:#06192c}
+
+main,section{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column}
+main{background:#06192c}
+#insets{position:absolute;visibility:hidden;pointer-events:none;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body>main,body>section,body>#cor,body>#via,body>#sutura{position:absolute;inset:0;width:100%;height:100%;margin:0}
+body{position:absolute;left:var(--x,0px);top:var(--y,0px);width:var(--width,100%);height:var(--height,100%);overflow:visible}
+body>#cor,body>#via,body>#sutura{padding:var(--marges)}
+canvas{display:block;background:#06192c;min-width:0;width:100%;height:100%;min-height:0;outline:0}
+section{padding:var(--marges,24px);text-align:center;background:linear-gradient(110deg,#05152d,#0b4a53)}
+strong{letter-spacing:.14em;color:#66f3d2;font-size:14px}
+h1{font-size:clamp(28px,6vw,56px);margin:14px 0}
+progress{width:min(360px,75vw);accent-color:#66f3d2}
+#turn{z-index:100}#turn,[hidden]{display:none}
+@media (orientation:portrait){#turn{display:flex}}
+</style>
+</head>
+<body>
+<div id="insets" aria-hidden="true"></div><main><canvas id="game" tabindex="0" aria-label="A salvar vides"></canvas></main>
+<section id="splash"><strong>QUIRÒFAN 27</strong><h1>A salvar vides</h1><progress max="1" value="0"></progress><p id="status">Preparem el quiròfan…</p></section>
+<section id="turn"><strong>QUIRÒFAN 27</strong><h1>Doctora Pradillos</h1>Gira el mòbil per jugar en horitzontal.</section>
+<script src="practiques.js?v=14"></script><script src="pantalla.js?v=14"></script><script src="lliurament.js?v=14"></script><script src="via.js?v=9"></script><script src="sutura.js"></script><script src="cor.js?v=14"></script><script>
+const game=document.getElementById('game'),splash=document.getElementById('splash'),path='Build/Estudi27_Web.';
+let started=false,instance;
+function fail(msg){splash.hidden=false;document.getElementById('status').textContent='No s’ha pogut obrir el joc. Torna a carregar la pàgina.';console.error(msg)}
+async function launch(){
+ if(started||innerHeight>=innerWidth)return;
+ started=true;
+ const loader=document.createElement('script');
+ loader.src=path+'loader.js';loader.onerror=fail;
+ loader.onload=async()=>{
+  try{
+   // Cap at roughly 1.65 megapixels on retina screens.
+   const scale=Math.min(devicePixelRatio,2.5,Math.sqrt(1650000/(game.clientWidth*game.clientHeight)));
+   instance=await createUnityInstance(game,{companyName:"Regal d'aniversari",productName:'A salvar vides',productVersion:'2.0',
+    devicePixelRatio:scale,dataUrl:path+'data',codeUrl:path+'wasm',frameworkUrl:path+'framework.js',
+    showBanner:(message,type)=>type==='error'?fail(message):console.warn(message)},p=>document.querySelector('progress').value=p);
+   splash.hidden=true;game.focus({preventScroll:true})
+  }catch(e){fail(e)}
+ };
+ document.head.append(loader);
+}
+game.oncontextmenu=e=>e.preventDefault();
+
+function fit(){
+ const area=window.marc27()
+ if(area && area.width>area.height)launch();
+}
+let retry;
+function refit(){
+ fit();clearTimeout(retry);retry=setTimeout(fit,550);
+}
+window.visualViewport?.addEventListener('resize',refit);
+window.visualViewport?.addEventListener('scroll',refit);
+addEventListener('resize',refit);
+addEventListener('pageshow',refit);
+addEventListener('orientationchange',refit);
+document.addEventListener('visibilitychange',refit);
+const observer=new ResizeObserver(fit);
+observer.observe(document.documentElement);
+observer.observe(document.getElementById('insets'));
+fit();
+</script>
+</body></html>

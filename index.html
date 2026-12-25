@@ -38,21 +38,35 @@ body>#turn{z-index:100}#turn,[hidden]{display:none}
 <div id="insets" aria-hidden="true"></div><main><canvas id="game" tabindex="0" aria-label="A salvar vides"></canvas></main>
 <section id="splash"><strong>QUIRÒFAN 27</strong><h1>A salvar vides</h1><progress max="1" value="0"></progress><p id="status">Preparem el quiròfan…</p></section>
 <section id="turn"><strong>QUIRÒFAN 27</strong><h1>Doctora Pradillos</h1>Gira el mòbil per jugar en horitzontal.</section>
-<script src="mir.js?v=22"></script><script src="regal.js?v=19"></script><script src="pantalla.js?v=22"></script><script src="lliurament.js?v=14"></script><script src="via.js?v=18"></script><script src="sutura.js?v=22"></script><script src="cor.js?v=24"></script><script>
+<script src="ruta.js?v=25"></script><script src="mir.js?v=25"></script><script src="regal.js?v=19"></script><script src="pantalla.js?v=25"></script><script src="lliurament.js?v=14"></script><script src="via.js?v=18"></script><script src="sutura.js?v=25"></script><script src="cor.js?v=25"></script><script>
 const game=document.getElementById('game'),splash=document.getElementById('splash'),path='Build/Estudi27_Web.';
 let started=false,instance;
 function fail(msg){splash.hidden=false;document.getElementById('status').textContent='No s’ha pogut obrir el joc. Torna a carregar la pàgina.';console.error(msg)}
 async function launch(){
  if(started||innerHeight>=innerWidth)return;
  started=true;
+ // A single missed download must not leave the player stuck later in surgery.
+ const stages={ruta:'waypoint27',cor:'heartView',via:'venousView',sutura:'sutureView',mir:'cardiologyQuiz'}
+ for(const [name,fn] of Object.entries(stages)){
+  if(typeof window[fn]==='function')continue
+  const tag=document.querySelector('script[src^="'+name+'.js"]')
+  if(!tag)continue
+  await new Promise(resolve=>{
+   const again=document.createElement('script')
+   again.onload=again.onerror=resolve
+   again.src=tag.src+(tag.src.includes('?')?'&':'?')+'retry=1'
+   document.head.append(again)
+  })
+  if(typeof window[fn]!=='function'){fail('Falta '+name);return}
+ }
  const loader=document.createElement('script');
- loader.src=path+'loader.js?v=22';loader.onerror=fail;
+ loader.src=path+'loader.js?v=25';loader.onerror=fail;
  loader.onload=async()=>{
   try{
    // Cap at roughly 1.65 megapixels on retina screens.
    const scale=Math.min(devicePixelRatio,2.5,Math.sqrt(1650000/(game.clientWidth*game.clientHeight)));
    instance=await createUnityInstance(game,{companyName:"Regal d'aniversari",productName:'A salvar vides',productVersion:'2.0',
-    devicePixelRatio:scale,dataUrl:path+'data?v=22',codeUrl:path+'wasm?v=22',frameworkUrl:path+'framework.js?v=22',
+    devicePixelRatio:scale,dataUrl:path+'data?v=25',codeUrl:path+'wasm?v=25',frameworkUrl:path+'framework.js?v=25',
     showBanner:(message,type)=>type==='error'?fail(message):console.warn(message)},p=>document.querySelector('progress').value=p);
    splash.hidden=true;game.focus({preventScroll:true})
   }catch(e){fail(e)}

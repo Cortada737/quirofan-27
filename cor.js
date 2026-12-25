@@ -21,8 +21,6 @@ box.innerHTML=`<style>
 #cor .fine{stroke:#99c9ce;stroke-width:1;fill:none}
 #cor .beat{transform-origin:300px 202px;animation:beat27 var(--beat,.85s) infinite}
 @keyframes beat27{0%,32%,100%{transform:scale(1)}14%{transform:scale(1.018,.976)}}
-#cor .flow>g{transform-box:fill-box;transform-origin:center;animation:open22 var(--beat,.8s) infinite}
-@keyframes open22{0%,24%,100%{transform:scaleY(1)}45%,79%{transform:scaleY(.16)}}
 #cor .enter{transform-origin:center;animation:in27 .55s ease-out}
 @keyframes in27{from{transform:scale(.62);opacity:.2}}
 #cor #tip27{font-size:.87em;color:#bbd9e8;line-height:1.3}
@@ -178,8 +176,7 @@ function rotate(a,b){
 }
 
 const cuts=[[214,159],[382,166],[300,278]]
-const fixes=[-135,45,-45,135]
-let checkTime=0
+let mark=0
 function scissors(a,b,t){
  const gap=16*(1-Math.sin(Math.PI*t))
  return `<g transform="translate(${a} ${b}) rotate(36)" stroke-linejoin="round">
@@ -214,31 +211,10 @@ function liftView(){
  hint.textContent='Agafa la vàlvula amb les pinces i deixa-la a la safata.'
  tip.textContent=drag?'Pinces tancades · Deixa-la anar dins el cercle.':'Tres fils tallats. Agafa-la pel centre.'
 }
-function anchors(){
- const index=checkTime>0?4:n-3
- const t=drag?.amount||0
- guide.innerHTML=''
- valve.innerHTML+=fixes.map((angle,i)=>{
-  const fixed=i<index,active=i===index
-  const [a,b]=polar(angle,91),[u,v]=polar(angle,153-62*t)
-  if(fixed)return `<g transform="translate(${a} ${b}) rotate(${angle})"><path d="M-13 -6L13 6M-13 6L13 -6" stroke="#18334a" stroke-width="8"/><path d="M-13 -6L13 6M-13 6L13 -6" stroke="${mint}" stroke-width="4"/></g>`
-  if(!active)return dot(a,b,'#c7d7de',8)
-  return `<path d="M${a} ${b}L${u} ${v}" stroke="#162735" stroke-width="9"/><path d="M${a} ${b}L${u} ${v}" stroke="white" stroke-width="3" stroke-dasharray="4 5"/>`+ring(a,b,21,mint)+dot(u,v,gold,17)
- }).join('')
- if(checkTime>0){
-  q('#cap').textContent='DRA. SANZ   ·   COMPROVACIÓ FINAL'
-  hint.textContent='La pròtesi s’obre i es tanca amb cada batec.'
-  tip.textContent='4 de 4 · Pròtesi fixada. Ritme estable.'
-  valve.querySelector('.discs').classList.add('flow')
- }else{
-  tip.textContent='Fixació '+(index+1)+' de 4 · Alterna els costats per repartir la tensió.'
-  hint.textContent='Tensa el fil groc fins al cercle verd i deixa’l anar.'
- }
-}
-function lineTask(){return phase===3&&n<3||phase===4&&n>=3}
+function lineTask(){return phase===3&&n<3}
 function strokeEnds(){
- if(phase===3){const [a,b]=cuts[n];return [a-54,b,a+54,b]}
- return [...polar(fixes[n-3],153),...polar(fixes[n-3],91)]
+ const [a,b]=cuts[n]
+ return [a-54,b,a+54,b]
 }
 function follow(a,b){
  const [sx,sy,ex,ey]=strokeEnds(),dx=ex-sx,dy=ey-sy
@@ -299,7 +275,12 @@ function paint(){
  }else if(n===2){
   hint.textContent='Gira la vora daurada fins a la marca verda. Deixa-la anar.'
   tip.textContent='Desviació '+Math.round(error())+'° · Tolerància del joc ±9°'
- }else anchors()
+ }else{
+  guide.innerHTML+=`<circle cx="300" cy="202" r="100" fill="none" stroke="${mint}" stroke-width="7" stroke-dasharray="${mark*628} 640" transform="rotate(-90 300 202)"/>`
+  valve.innerHTML+='<text x="300" y="207">FIXA</text>'
+  hint.textContent='Mantén premut el centre fins que es tanqui el cercle.'
+  tip.textContent='Pròtesi centrada i orientada · '+Math.round(mark*100)+'%'
+ }
 }
 function point(e){let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return [p.x,p.y]}
 function miss(){
@@ -309,7 +290,7 @@ function miss(){
 function advance(){cmd=2;bad=false}
 function stop(){drag=null;bad=false}
 svg.onpointerdown=e=>{
- if(drag||cmd||checkTime>0)return
+ if(drag||cmd)return
  const [a,b]=point(e)
  svg.setPointerCapture(e.pointerId)
  drag={id:e.pointerId,a,b,angle:bearing(a,b),time:performance.now(),x,y}
@@ -327,6 +308,8 @@ svg.onpointerdown=e=>{
   const [sx,sy]=strokeEnds()
   if(dist(a,b,sx,sy)>40){stop();miss();return}
   drag.amount=0
+ }else if(phase===4&&n>=3){
+  if(dist(a,b)>69)stop()
  }else if(phase===4&&n===0)stop()
  else if(phase===4&&n===2){
   if(dist(a,b)<44||dist(a,b)>128){stop();miss()}
@@ -344,6 +327,9 @@ svg.onpointermove=e=>{
   return
  }else if(lineTask()){
   if(!follow(a,b))return
+ }else if(phase===4&&n>=3){
+  if(dist(a,b)>78)stop()
+  return
  }else if(phase===4&&n===2){
    const prev=error();angle=wrap(angle+delta)
    if(error()>prev+1)bad=true
@@ -366,8 +352,7 @@ svg.onpointerup=e=>{
   if(!follow(...point(e)))return
   const end=strokeEnds().slice(2)
   if(drag.amount>.68&&dist(...point(e),...end)<36){
-   if(phase===4&&n===6)checkTime=2.65
-   else advance()
+   advance()
   }else{stop();paint();hint.textContent='Acaba el gest dins el cercle verd.';return}
  }
  else if(phase===3&&n===3){if(dist(x,y,86,294)<52)advance();else{x=300;y=202;miss()}}
@@ -390,7 +375,7 @@ window.heartView=(p,step,s,stress,rate,ox,bp,low)=>{
  const now=performance.now(),dt=Math.min(.09,(now-previousTime)/1000);previousTime=now
  if(s!==3||p<2||p>4){
   box.hidden=true;stop();cmd=0;mode=''
-  if(p<2||p>4||s===0){phase=0;checkTime=0;waiting=false}
+  if(p<2||p>4||s===0){phase=0;mark=0;waiting=false}
   return 0
  }
  const key=p+'-'+step
@@ -399,7 +384,7 @@ window.heartView=(p,step,s,stress,rate,ox,bp,low)=>{
    stop()
    if(p===2){waiting=false;turn=load=0;locked=false;toolX=97;toolY=201}
    if(p===3){x=300;y=202;angle=0}
-   if(p===4){x=86;y=291;angle=120;checkTime=0;waiting=false}
+   if(p===4){x=86;y=291;angle=120;mark=0;waiting=false}
    const group=q(p===2?'#overview':'#detail')
    group.classList.remove('enter');group.getBoundingClientRect();group.classList.add('enter')
   }
@@ -410,9 +395,10 @@ window.heartView=(p,step,s,stress,rate,ox,bp,low)=>{
   if(locked&&load<.32)locked=false
   tension()
  }
- if(p===4&&step===6&&checkTime>0){
-  checkTime=Math.max(0,checkTime-dt)
-  if(!checkTime)advance()
+ if(p===4&&step>=3&&drag){
+  mark=Math.min(1,mark+dt*.56)
+  if(mark>=(step-2)/4){advance();if(step===6)stop()}
+  paint()
  }
  const out=q('output')
  out.textContent='FC   '+Math.round(rate)+' bpm\nSpO₂   '+Math.round(ox)+' %\nPA   '+Math.round(bp)+'/'+Math.round(low)+'\n'+(stress>45?'Sanz · Alerta':stress>29?'En descens':'Estable')+'\nSanz: '+Math.min(62,Math.floor(stress))+'/62'

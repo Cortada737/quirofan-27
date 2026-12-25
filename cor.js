@@ -21,6 +21,8 @@ box.innerHTML=`<style>
 #cor .fine{stroke:#99c9ce;stroke-width:1;fill:none}
 #cor .beat{transform-origin:300px 202px;animation:beat27 var(--beat,.85s) infinite}
 @keyframes beat27{0%,32%,100%{transform:scale(1)}14%{transform:scale(1.018,.976)}}
+#cor .flow>g{transform-box:fill-box;transform-origin:center;animation:open22 var(--beat,.8s) infinite}
+@keyframes open22{0%,24%,100%{transform:scaleY(1)}45%,79%{transform:scaleY(.16)}}
 #cor .enter{transform-origin:center;animation:in27 .55s ease-out}
 @keyframes in27{from{transform:scale(.62);opacity:.2}}
 #cor #tip27{font-size:.87em;color:#bbd9e8;line-height:1.3}
@@ -176,7 +178,7 @@ function rotate(a,b){
 }
 
 const cuts=[[214,159],[382,166],[300,278]]
-let mark=0
+let mark=0,checking=0
 function scissors(a,b,t){
  const gap=16*(1-Math.sin(Math.PI*t))
  return `<g transform="translate(${a} ${b}) rotate(36)" stroke-linejoin="round">
@@ -275,6 +277,12 @@ function paint(){
  }else if(n===2){
   hint.textContent='Gira la vora daurada fins a la marca verda. Deixa-la anar.'
   tip.textContent='Desviació '+Math.round(error())+'° · Tolerància del joc ±9°'
+ }else if(checking>0){
+  guide.innerHTML=ring(300,202,99,mint)
+  q('#cap').textContent='DRA. SANZ   ·   COMPROVACIÓ FINAL'
+  hint.textContent='La pròtesi s’obre i es tanca amb cada batec.'
+  tip.textContent='Pròtesi fixada. Ritme estable.'
+  valve.querySelector('.discs').classList.add('flow')
  }else{
   guide.innerHTML+=`<circle cx="300" cy="202" r="100" fill="none" stroke="${mint}" stroke-width="7" stroke-dasharray="${mark*628} 640" transform="rotate(-90 300 202)"/>`
   valve.innerHTML+='<text x="300" y="207">FIXA</text>'
@@ -290,7 +298,7 @@ function miss(){
 function advance(){cmd=2;bad=false}
 function stop(){drag=null;bad=false}
 svg.onpointerdown=e=>{
- if(drag||cmd)return
+ if(drag||cmd||checking>0)return
  const [a,b]=point(e)
  svg.setPointerCapture(e.pointerId)
  drag={id:e.pointerId,a,b,angle:bearing(a,b),time:performance.now(),x,y}
@@ -375,7 +383,7 @@ window.heartView=(p,step,s,stress,rate,ox,bp,low)=>{
  const now=performance.now(),dt=Math.min(.09,(now-previousTime)/1000);previousTime=now
  if(s!==3||p<2||p>4){
   box.hidden=true;stop();cmd=0;mode=''
-  if(p<2||p>4||s===0){phase=0;mark=0;waiting=false}
+  if(p<2||p>4||s===0){phase=0;mark=checking=0;waiting=false}
   return 0
  }
  const key=p+'-'+step
@@ -384,7 +392,7 @@ window.heartView=(p,step,s,stress,rate,ox,bp,low)=>{
    stop()
    if(p===2){waiting=false;turn=load=0;locked=false;toolX=97;toolY=201}
    if(p===3){x=300;y=202;angle=0}
-   if(p===4){x=86;y=291;angle=120;mark=0;waiting=false}
+   if(p===4){x=86;y=291;angle=120;mark=checking=0;waiting=false}
    const group=q(p===2?'#overview':'#detail')
    group.classList.remove('enter');group.getBoundingClientRect();group.classList.add('enter')
   }
@@ -395,9 +403,15 @@ window.heartView=(p,step,s,stress,rate,ox,bp,low)=>{
   if(locked&&load<.32)locked=false
   tension()
  }
- if(p===4&&step>=3&&drag){
+ if(p===4&&step===6&&checking>0){
+  checking=Math.max(0,checking-dt)
+  if(!checking)advance()
+ }else if(p===4&&step>=3&&drag){
   mark=Math.min(1,mark+dt*.56)
-  if(mark>=(step-2)/4){advance();if(step===6)stop()}
+  if(mark>=(step-2)/4){
+   if(step===6){stop();checking=2.65}
+   else advance()
+  }
   paint()
  }
  const out=q('output')

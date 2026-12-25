@@ -26,7 +26,7 @@ section{padding:var(--marges,24px);text-align:center;background:linear-gradient(
 strong{letter-spacing:.14em;color:#66f3d2;font-size:14px}
 h1{font-size:clamp(28px,6vw,56px);margin:14px 0}
 progress{width:min(360px,75vw);accent-color:#66f3d2}
-#turn{z-index:100}#turn,[hidden]{display:none}
+body>#turn{z-index:100}#turn,[hidden]{display:none}
 @media (orientation:portrait){#turn{display:flex}}
 </style>
 </head>
@@ -34,7 +34,7 @@ progress{width:min(360px,75vw);accent-color:#66f3d2}
 <div id="insets" aria-hidden="true"></div><main><canvas id="game" tabindex="0" aria-label="A salvar vides"></canvas></main>
 <section id="splash"><strong>QUIRÒFAN 27</strong><h1>A salvar vides</h1><progress max="1" value="0"></progress><p id="status">Preparem el quiròfan…</p></section>
 <section id="turn"><strong>QUIRÒFAN 27</strong><h1>Doctora Pradillos</h1>Gira el mòbil per jugar en horitzontal.</section>
-<script src="practiques.js?v=14"></script><script src="pantalla.js?v=14"></script><script src="lliurament.js?v=14"></script><script src="via.js?v=9"></script><script src="sutura.js"></script><script src="cor.js?v=14"></script><script>
+<script src="mir.js?v=15"></script><script src="pantalla.js?v=14"></script><script src="lliurament.js?v=14"></script><script src="via.js?v=9"></script><script src="sutura.js"></script><script src="cor.js?v=14"></script><script>
 const game=document.getElementById('game'),splash=document.getElementById('splash'),path='Build/Estudi27_Web.';
 let started=false,instance;
 function fail(msg){splash.hidden=false;document.getElementById('status').textContent='No s’ha pogut obrir el joc. Torna a carregar la pàgina.';console.error(msg)}
@@ -42,13 +42,13 @@ async function launch(){
  if(started||innerHeight>=innerWidth)return;
  started=true;
  const loader=document.createElement('script');
- loader.src=path+'loader.js';loader.onerror=fail;
+ loader.src=path+'loader.js?v=15';loader.onerror=fail;
  loader.onload=async()=>{
   try{
    // Cap at roughly 1.65 megapixels on retina screens.
    const scale=Math.min(devicePixelRatio,2.5,Math.sqrt(1650000/(game.clientWidth*game.clientHeight)));
    instance=await createUnityInstance(game,{companyName:"Regal d'aniversari",productName:'A salvar vides',productVersion:'2.0',
-    devicePixelRatio:scale,dataUrl:path+'data',codeUrl:path+'wasm',frameworkUrl:path+'framework.js',
+    devicePixelRatio:scale,dataUrl:path+'data?v=15',codeUrl:path+'wasm?v=15',frameworkUrl:path+'framework.js?v=15',
     showBanner:(message,type)=>type==='error'?fail(message):console.warn(message)},p=>document.querySelector('progress').value=p);
    splash.hidden=true;game.focus({preventScroll:true})
   }catch(e){fail(e)}

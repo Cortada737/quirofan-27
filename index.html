@@ -19,7 +19,11 @@ main,section{position:fixed;inset:0;display:flex;align-items:center;justify-cont
 main{background:#06192c}
 #insets{position:absolute;visibility:hidden;pointer-events:none;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 body>main,body>section,body>#cor,body>#via,body>#sutura{position:absolute;inset:0;width:100%;height:100%;margin:0}
-body{position:absolute;left:var(--x,0px);top:var(--y,0px);width:var(--width,100%);height:var(--height,100%);overflow:visible}
+html{width:100%;height:100%;background:#06192c;overflow:hidden}
+body{position:fixed;inset:0;width:var(--width,100%);height:var(--height,100%);overflow:hidden}
+body>main,#game{width:100%!important;height:100%!important}
+#max27{position:absolute;z-index:15;right:calc(var(--right) + (100% - var(--left) - var(--right)) * .185);top:calc(var(--top) + (100% - var(--top) - var(--bottom)) * .043);border:1px solid #65edd288;color:#e1fff9;background:#082634dc;border-radius:12px;padding:0 1.3vw;font:650 clamp(11px,3.2vh,17px) system-ui;height:11vh;min-height:28px;max-width:29vw;cursor:pointer}
+#max27:active{background:#155868}
 body>#cor,body>#via,body>#sutura{padding:var(--marges)}
 canvas{display:block;background:#06192c;min-width:0;width:100%;height:100%;min-height:0;outline:0}
 section{padding:var(--marges,24px);text-align:center;background:linear-gradient(110deg,#05152d,#0b4a53)}
@@ -34,7 +38,7 @@ body>#turn{z-index:100}#turn,[hidden]{display:none}
 <div id="insets" aria-hidden="true"></div><main><canvas id="game" tabindex="0" aria-label="A salvar vides"></canvas></main>
 <section id="splash"><strong>QUIRÒFAN 27</strong><h1>A salvar vides</h1><progress max="1" value="0"></progress><p id="status">Preparem el quiròfan…</p></section>
 <section id="turn"><strong>QUIRÒFAN 27</strong><h1>Doctora Pradillos</h1>Gira el mòbil per jugar en horitzontal.</section>
-<script src="mir.js?v=18"></script><script src="regal.js?v=19"></script><script src="pantalla.js?v=14"></script><script src="lliurament.js?v=14"></script><script src="via.js?v=18"></script><script src="sutura.js"></script><script src="cor.js?v=14"></script><script>
+<script src="so.js?v=21"></script><script src="mir.js?v=21"></script><script src="regal.js?v=19"></script><script src="pantalla.js?v=21"></script><script src="lliurament.js?v=14"></script><script src="via.js?v=18"></script><script src="sutura.js"></script><script src="cor.js?v=21"></script><script>
 const game=document.getElementById('game'),splash=document.getElementById('splash'),path='Build/Estudi27_Web.';
 let started=false,instance;
 function fail(msg){splash.hidden=false;document.getElementById('status').textContent='No s’ha pogut obrir el joc. Torna a carregar la pàgina.';console.error(msg)}
@@ -42,13 +46,13 @@ async function launch(){
  if(started||innerHeight>=innerWidth)return;
  started=true;
  const loader=document.createElement('script');
- loader.src=path+'loader.js?v=20';loader.onerror=fail;
+ loader.src=path+'loader.js?v=21';loader.onerror=fail;
  loader.onload=async()=>{
   try{
    // Cap at roughly 1.65 megapixels on retina screens.
    const scale=Math.min(devicePixelRatio,2.5,Math.sqrt(1650000/(game.clientWidth*game.clientHeight)));
    instance=await createUnityInstance(game,{companyName:"Regal d'aniversari",productName:'A salvar vides',productVersion:'2.0',
-    devicePixelRatio:scale,dataUrl:path+'data?v=20',codeUrl:path+'wasm?v=20',frameworkUrl:path+'framework.js?v=20',
+    devicePixelRatio:scale,dataUrl:path+'data?v=21',codeUrl:path+'wasm?v=21',frameworkUrl:path+'framework.js?v=21',
     showBanner:(message,type)=>type==='error'?fail(message):console.warn(message)},p=>document.querySelector('progress').value=p);
    splash.hidden=true;game.focus({preventScroll:true})
   }catch(e){fail(e)}
@@ -61,15 +65,17 @@ function fit(){
  const area=window.marc27()
  if(area && area.width>area.height)launch();
 }
-let retry;
+let retry,second;
 function refit(){
- fit();clearTimeout(retry);retry=setTimeout(fit,550);
+ fit();requestAnimationFrame(fit);clearTimeout(second);clearTimeout(retry);second=setTimeout(fit,160);retry=setTimeout(fit,620);
 }
 window.visualViewport?.addEventListener('resize',refit);
 window.visualViewport?.addEventListener('scroll',refit);
 addEventListener('resize',refit);
 addEventListener('pageshow',refit);
 addEventListener('orientationchange',refit);
+document.addEventListener('fullscreenchange',refit);
+document.addEventListener('webkitfullscreenchange',refit);
 document.addEventListener('visibilitychange',refit);
 const observer=new ResizeObserver(fit);
 observer.observe(document.documentElement);

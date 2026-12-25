@@ -90,24 +90,116 @@ const dist=(a,b,c=300,d=202)=>Math.hypot(a-c,b-d)
 const bearing=(a,b)=>Math.atan2(b-202,a-300)*180/Math.PI
 const wrap=a=>((a+540)%360+360)%360-180
 const error=()=>Math.abs(wrap(angle+90))
+let turn=0,load=0,locked=false,toolX=97,toolY=201
+const knob=(a,b)=>Math.atan2(b-202,a-494)*180/Math.PI
+function edges(sep){
+ const inset=n===0?8:(sep-4)*4/3
+ return 'M300 37 C'+(300-inset)+' 57 '+(300-inset)+' 333 300 368 C'+(300+inset)+' 333 '+(300+inset)+' 57 300 37Z'
+}
+function placeTool(){
+ const placement=n===0
+ const span=turn/450*124
+ const sep=22+span
+ const right=300+sep
+ const opening=edges(sep)
+ q('#access').innerHTML=`
+ <defs>
+ <radialGradient id="tela"><stop stop-color="#ba6553"/><stop offset=".65" stop-color="#edac88"/><stop offset="1" stop-color="#884139"/></radialGradient>
+ <linearGradient id="rail"><stop stop-color="#456070"/><stop offset=".37" stop-color="#f6fcff"/><stop offset=".68" stop-color="#97b1c0"/><stop offset="1" stop-color="#465863"/></linearGradient>
+ <mask id="camp21" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="400"><rect width="600" height="400" fill="white"/><path id="hole21" d="${opening}"/></mask>
+ </defs>
+ <g mask="url(#camp21)">
+ <rect width="600" height="400" fill="#0b414d"/>
+ <rect x="114" y="5" width="372" height="390" rx="131" fill="url(#tela)" stroke="#28858c" stroke-width="14"/>
+ <rect x="114" y="5" width="372" height="390" rx="131" fill="url(#grain)"/>
+ <use href="#hole21" fill="none" stroke="#8d3737" stroke-width="30"/>
+ <use href="#hole21" fill="none" stroke="#ef9a78" stroke-width="17"/>
+ <use href="#hole21" fill="none" stroke="#591928" stroke-width="10"/>
+ </g>
+ ${placement?'<rect x="260" y="93" width="80" height="222" rx="31" fill="#40e7cf22" stroke="#88fff0" stroke-dasharray="9 7" stroke-width="4"/><path d="M167 200H235l-18 -16M235 200l-18 16" stroke="#fff" fill="none" stroke-width="6"/>':''}
+ <g id="sep21" transform="translate(${toolX} ${toolY})">
+ <rect id="rack21" x="${-sep-10}" y="-132" width="${2*sep+34}" height="19" rx="4" fill="url(#rail)" stroke="#233d4d" stroke-width="3"/>
+ <path id="teeth21" d="M${-sep} -118h${sep*2}" stroke="#3b5567" stroke-width="6" stroke-dasharray="2 5"/>
+ ${[-1,1].map(d=>`<g id="blade${d}" transform="translate(${d*sep} 0)">
+ <rect x="-10" y="-132" width="20" height="230" rx="8" fill="url(#rail)" stroke="#344355" stroke-width="3"/>
+ ${[-75,0,75].map(y=>`<rect x="-14" y="${y-17}" width="28" height="34" rx="6" stroke="#465b6c" stroke-width="2" fill="url(#steel)"/><circle cy="${y}" r="5" fill="#374c5b"/><path d="M-3 ${y}h6" stroke="#c3d6e0" stroke-width="2"/>`).join('')}</g>`).join('')}
+ ${placement?ring(0,0,40,gold)+dot(0,0,gold,16):''}
+ </g>
+ ${placement?'':`<path id="shaft21" d="M${right} 80H494V155" stroke="url(#steel)" stroke-width="15" fill="none"/>
+ <circle cx="494" cy="202" r="87" fill="#041a29" stroke="#7798a9" stroke-width="3"/>
+ <circle cx="494" cy="202" r="78" fill="none" stroke="#284553" stroke-width="7"/>
+ <circle id="pct21" cx="494" cy="202" r="78" fill="none" stroke="#69f0d7" stroke-width="7" transform="rotate(-90 494 202)" stroke-dasharray="0 500"/>
+ <circle cx="494" cy="202" r="60" fill="none" stroke="url(#rail)" stroke-width="9"/>
+ <path d="M519 158q21 13 22 33l-9 -9m9 9l6 -11" fill="none" stroke="#fff" stroke-width="3"/>
+ <g id="crank21"><path d="M494 202V142" stroke="url(#steel)" stroke-width="14"/><circle cx="494" cy="202" r="31" fill="#123548" stroke="#a8bac7" stroke-width="3"/>${dot(494,142,gold,19)}</g>
+ <text id="amount21" x="494" y="208" style="font-size:17px">0%</text>
+ <text id="pressure21" x="494" y="319">Tensió</text>
+ <rect x="414" y="330" width="160" height="11" rx="6" fill="#041c29"/>
+ <rect id="bar21" x="414" y="330" width="1" height="11" rx="5" fill="${mint}"/>
+ <path d="M533 326V345" stroke="#ffe199" stroke-width="2"/>`}
+ `
+ if(!placement)showTurn()
+}
+function showTurn(){
+ const sep=22+turn/450*124,r=300+sep
+ q('#hole21').setAttribute('d',edges(sep))
+ for(const d of [-1,1])q('#blade'+d).setAttribute('transform','translate('+d*sep+' 0)')
+ q('#rack21').setAttribute('x',-sep-10);q('#rack21').setAttribute('width',2*sep+34)
+ q('#teeth21').setAttribute('d','M'+(-sep)+' -118h'+sep*2)
+ q('#shaft21').setAttribute('d','M'+r+' 80H494V155')
+ q('#crank21').setAttribute('transform','rotate('+turn+' 494 202)')
+ q('#pct21').setAttribute('stroke-dasharray',turn/450*490+' 500')
+ q('#amount21').textContent=Math.floor(turn/4.5)+'%'
+ tension()
+}
+function tension(){
+ const color=locked?'#ff8b79':load>.74?gold:mint
+ q('#bar21').setAttribute('width',Math.max(3,load*160))
+ q('#bar21').setAttribute('fill',color)
+ q('#pressure21').textContent=locked?'Espera…':load>.74?'Afluixa':'Tensió'
+ q('#pressure21').style.fill=color
+ hint.textContent=locked?'Massa tensió. Espera que baixi i torna a girar.':'Gira la maneta groga a poc a poc en sentit horari.'
+}
+function rotate(a,b){
+ const now=performance.now(),dt=Math.max(8,now-drag.time)
+ const next=knob(a,b),diff=wrap(next-drag.angle)
+ drag.time=now;drag.angle=next
+ const radius=dist(a,b,494,202)
+ if(locked||radius<23||radius>117||Math.abs(diff)>72){stop();return}
+ if(diff<=0)return
+ const speed=diff*1000/dt
+ load=Math.min(1,load+diff*(.00085+.0085*Math.max(0,Math.min(1,(speed-240)/260))))
+ if(load>=1){locked=true;window.cue27?.('alarm');stop();tension();return}
+ const old=turn
+ turn=Math.min(450,turn+diff)
+ if(Math.floor(old/30)!==Math.floor(turn/30))window.cue27?.('click')
+ showTurn()
+ if(turn>=449){turn=450;stop();advance()}
+}
+
 function paint(){
  const open=phase===2,remove=phase===3
  q('#overview').style.display=open?'':'none'
+ for(const el of q('#overview').children)if(el.id!=='access'&&!el.classList.contains('beat'))el.style.display=open&&n<2?'none':''
  q('#detail').style.display=open?'none':''
  q('#leaflets').style.display=remove&&n<3?'':'none'
  q('#phase27').textContent=open?'03 · Accés':remove?'04 · Extracció':'05 · Implantació'
  q('#cap').textContent=open?'COR EN SECCIÓ   ·   VE = ventricle esquerre':'MITRAL   ·   Vista des de l’aurícula esquerra'
  q('#ajuda').hidden=phase!==4||n!==0
  q('#ajuda').textContent=waiting?'En camí…':'Balletbó'
- q('#access').innerHTML=n<2?[-1,1].map((d,i)=>{
- let cx=300+d*(i<n?161:97+i*0+(i===n?work:0))
- return `<g transform="translate(${cx} 203)"><rect x="-10" y="-56" width="20" height="112" rx="8" fill="url(#steel)" stroke="${i===n?gold:'#425964'}" stroke-width="3"/><path d="M0 0h${32*d}" stroke="url(#steel)" stroke-width="15"/>${dot(0,0,i===n?gold:mint,12)}</g>`
- }).join(''):ring(361,179,44,gold)+'<text x="517" y="188">Mitral</text><path d="M407 179L488 182" class="fine"/>'
  guide.innerHTML=''
  valve.innerHTML=''
  if(open){
-  hint.textContent=n===0?'Arrossega el separador groc cap a l’esquerra.':n===1?'Ara obre el dret cap a la dreta.':'Toca la mitral entre l’aurícula i el ventricle esquerres.'
-  tip.textContent='Identifica les cavitats i l’aparell subvalvular.'
+  if(n<2){
+   q('#cap').textContent=n?'SEPARADOR   ·   OBERTURA CONTROLADA':'SEPARADOR   ·   COL·LOCACIÓ'
+   hint.textContent='Arrossega el separador fins a la incisió central.'
+   tip.textContent=n?'Fes una volta i quart. Si la tensió puja, atura’t.':'Agafa el punt groc i deixa’l dins el contorn verd.'
+   placeTool()
+  }else{
+   q('#access').innerHTML=ring(361,179,44,gold)+'<text x="517" y="188">Mitral</text><path d="M407 179L488 182" class="fine"/>'
+   hint.textContent='Toca la mitral entre l’aurícula i el ventricle esquerres.'
+   tip.textContent='Identifica les cavitats i l’aparell subvalvular.'
+  }
   return
  }
  if(remove&&n<3){
@@ -161,7 +253,14 @@ svg.onpointerdown=e=>{
  drag={id:e.pointerId,a,b,angle:bearing(a,b),time:performance.now(),x,y}
  if(phase===2){
   if(n===2){if(dist(a,b,361,179)<60)advance();stop()}
-  else if(dist(a,b,n?397:203,202)>65)stop()
+  else if(n===0){
+   if(Math.abs(a-toolX)>61||Math.abs(b-toolY)>130)stop()
+   else{drag.x=toolX;drag.y=toolY}
+  }else{
+   const r=dist(a,b,494,202)
+   if(locked||r<23||r>106)stop()
+   else drag.angle=knob(a,b)
+  }
  }else if(phase===3&&n<3){
   if(dist(a,b,...polar(-90+progress,105))>47)stop()
  }else if(phase===4&&n===0)stop()
@@ -174,8 +273,11 @@ svg.onpointermove=e=>{
  if(!drag||drag.id!==e.pointerId)return
  const [a,b]=point(e),da=bearing(a,b),delta=wrap(da-drag.angle)
  if(phase===2){
-  work=Math.max(0,Math.min(64,(a-drag.a)*(n?1:-1)))
-  if(work>=55){advance();stop()}
+  if(n===1){rotate(a,b);return}
+  toolX=Math.min(536,Math.max(55,drag.x+a-drag.a))
+  toolY=Math.min(260,Math.max(158,drag.y+b-drag.b))
+  q('#sep21').setAttribute('transform','translate('+toolX+' '+toolY+')')
+  return
  }else if(phase===3&&n<3){
   if(Math.abs(dist(a,b)-105)>43||Math.abs(delta)>58){stop();miss();return}
   progress=Math.max(n*120,Math.min(360,progress+delta))
@@ -194,13 +296,21 @@ svg.onpointermove=e=>{
 }
 svg.onpointerup=e=>{
  if(!drag||drag.id!==e.pointerId)return
- if(phase===2){work=0}
+ if(phase===2){
+  if(n===0){
+   if(dist(toolX,toolY)<64){toolX=300;toolY=202;advance()}
+   else{toolX=97;toolY=201}
+  }
+ }
  else if(phase===3&&n===3){if(dist(x,y,83,293)<49)advance();else{x=300;y=202;miss()}}
  else if(phase===4&&n===1){if(dist(x,y)<24){x=300;y=202;advance()}else miss()}
  else if(phase===4&&n===2){if(error()<=9){angle=-90;advance()}else miss()}
  stop();paint()
 }
-svg.onpointercancel=stop
+svg.onpointercancel=()=>{
+ stop()
+ if(phase===2&&n===0){toolX=97;toolY=201;paint()}
+}
 q('#ajuda').onpointerdown=()=>{if(!waiting){waiting=true;cmd=3;paint()}}
 q('#pause27').onpointerdown=()=>{cmd=4;stop()}
 for(const type of ['touchstart','touchmove','touchend','touchcancel'])window.addEventListener(type,e=>{if(document.getElementById("sutura")?.contains(e.target)||box.contains(e.target)||document.getElementById("via")?.contains(e.target)){e.stopImmediatePropagation();e.preventDefault()}},{capture:true,passive:false})
@@ -217,7 +327,7 @@ window.heartView=(p,step,s,stress,rate,ox,bp,low)=>{
  if(key!==mode){
   if(phase!==p){
    stop();work=0
-   if(p===2)waiting=false
+   if(p===2){waiting=false;turn=load=0;locked=false;toolX=97;toolY=201}
    if(p===3){progress=0;x=300;y=202;angle=0}
    if(p===4){x=86;y=291;angle=120;mark=0;waiting=false}
    const group=q(p===2?'#overview':'#detail')
@@ -225,6 +335,11 @@ window.heartView=(p,step,s,stress,rate,ox,bp,low)=>{
   }
   if(p===2)work=0
   phase=p;n=step;mode=key;box.hidden=false;paint()
+ }
+ if(p===2&&step===1&&load>0){
+  load=Math.max(0,load-dt*(locked?.64:drag?.19:.54))
+  if(locked&&load<.32)locked=false
+  tension()
  }
  if(p===3&&step<3&&progress>=(step+1)*120-4){advance();if(step===2)stop()}
  if(p===4&&step>=3&&drag){

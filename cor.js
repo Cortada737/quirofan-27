@@ -50,6 +50,11 @@ box.innerHTML=`<style>
 #cor article{position:relative;background:radial-gradient(ellipse,#482832,#031019 75%);overflow:hidden}
 #cor aside{padding:2vh 1.4vw;display:flex;flex-direction:column;justify-content:space-between;background:#0b2433;border-radius:16px;gap:1vh}
 #cor button{font:inherit;background:#153e50;color:white;border:0;border-radius:10px;padding:1vh 4px;min-height:36px;width:100%}
+#cor #clue28{color:#ffdc95;border:1px solid #ffc86b85;background:#48391e66}
+#cor #clue28[aria-expanded=true]{background:#ffdc95;color:#382c1e}
+#cor #hint[data-answer=retry]{color:#ffbfab}
+#cor #hint[data-answer=ok]{color:#74ffcb}
+#cor #overview.found #leftValve28{stroke:#74ffcb;stroke-width:4}
 #cor #ajuda{padding-left:32px;background: no-repeat 4px center/30px auto url(Balletbo.png) #65edd2;color:#012735}
 #cor output{color:#65edd2;font-size:1em;line-height:1.26;white-space:pre-line;font-variant-numeric:tabular-nums}
 #cor #hint{position:absolute;bottom:0;left:0;right:0;background:#061521ec;padding:1.4vh 5px;text-align:center;pointer-events:none;color:#fff4c6}
@@ -72,6 +77,21 @@ box.innerHTML=`<style>
 </radialGradient>
 <radialGradient id="pit" cx=".51" cy=".4" r=".61"><stop stop-color="#200e20"/><stop offset=".48" stop-color="#451627"/><stop offset=".76" stop-color="#742436"/><stop offset=".92" stop-color="#b35450"/><stop offset="1" stop-color="#e5977b"/></radialGradient>
 <radialGradient id="cusp" cx=".47" cy=".48" r=".57"><stop stop-color="#ffdfb6"/><stop offset=".36" stop-color="#efb598"/><stop offset=".69" stop-color="#cb7e69"/><stop offset=".95" stop-color="#8f4241"/><stop offset="1" stop-color="#5a2131"/></radialGradient>
+<radialGradient id="lamp28" cx=".43" cy=".38" r=".61">
+ <stop stop-color="#fff5da" stop-opacity=".17"/><stop offset=".54" stop-color="#dfefff" stop-opacity=".04"/>
+ <stop offset=".79" stop-color="#05142a" stop-opacity=".12"/><stop offset="1" stop-color="#020e18" stop-opacity=".68"/>
+</radialGradient>
+<radialGradient id="drape28" cx=".46" cy=".42" r=".63">
+ <stop stop-color="#479e9d"/><stop offset=".57" stop-color="#1b6976"/><stop offset="1" stop-color="#083141"/>
+</radialGradient>
+<pattern id="weave28" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
+ <path d="M0 1H6M1 0V6" fill="none" stroke="#abd3ce" stroke-width=".7" opacity=".14"/>
+ <path d="M0 4H6M4 0V6" fill="none" stroke="#001928" stroke-width=".9" opacity=".17"/>
+</pattern>
+<linearGradient id="blade28" x2="1" y2=".1">
+ <stop stop-color="#273c4d"/><stop offset=".17" stop-color="#81a6b3"/><stop offset=".25" stop-color="#effaff"/>
+ <stop offset=".44" stop-color="#95abba"/><stop offset=".68" stop-color="#526777"/><stop offset=".9" stop-color="#c1dfe9"/><stop offset="1" stop-color="#425766"/>
+</linearGradient>
 <radialGradient id="thorax"><stop stop-color="#0b0914"/><stop offset=".64" stop-color="#21101d"/><stop offset=".79" stop-color="#4f2636"/><stop offset=".87" stop-color="#301925"/><stop offset="1" stop-color="#080f1c"/></radialGradient>
 <radialGradient id="shadow27"><stop stop-color="#08030e"/><stop offset=".72" stop-color="#0d0512" stop-opacity=".87"/><stop offset="1" stop-color="#0d0512" stop-opacity="0"/></radialGradient>
 <linearGradient id="depth27" x2="0" y2="1"><stop stop-color="#ffe2c8" stop-opacity=".45"/><stop offset=".4" stop-color="#f7c7ae" stop-opacity="0"/><stop offset=".8" stop-color="#320e22" stop-opacity=".26"/><stop offset="1" stop-color="#210c21" stop-opacity=".63"/></linearGradient>
@@ -93,6 +113,7 @@ box.innerHTML=`<style>
  ${[-1,1].map(side=>'<g transform="translate(300 0) scale('+side+' 1)" fill="none" opacity=".4">'+seq(6,i=>'<path d="M148 '+(49+i*51)+' q56 -10 102 30" stroke="#99605d" stroke-width="16" opacity=".4"/><path d="M150 '+(45+i*51)+' q56 -10 102 30" stroke="#ebbf9f" stroke-width="3" opacity=".29"/>')+'</g>').join('')}
  <ellipse cx="300" cy="216" rx="238" ry="190" fill="url(#shadow27)"/>
 </g>
+<rect width="600" height="400" fill="url(#lamp28)"/>
 <g id="overview" class="enter">
 <g class="roots">${network(vessels)}</g>
 <g class="beat">
@@ -109,14 +130,21 @@ box.innerHTML=`<style>
 <g fill="none" stroke="#cf7363" stroke-width="3" opacity=".65">${seq(13,i=>'<path d="M'+(186+i*5)+' '+(221+i*5)+' q18 3 35 25M'+(362+i*3)+' '+(304-i*6)+' q22 -23 7 -39"/>')}</g>
 <g fill="url(#papillary)" stroke="#d87d68" stroke-width="1.5"><path d="M330 275Q309 220 335 230L363 300ZM386 297L383 236Q408 205 404 266Z M219 266L213 231Q225 214 244 275Z M266 280L251 226Q267 210 284 286Z"/></g>
 <g stroke="#ffe3c3" stroke-width="1.06" fill="none" opacity=".8">${thread(331,232,341)+thread(391,235,381)+thread(220,232,213)+thread(261,230,252)}</g>
-<g fill="url(#cusp)" stroke="#ffd0ad" stroke-width="2"><path d="M184 171Q208 166 221 198L236 182L253 199L272 160Q225 180 184 171Z"/><path d="M310 159Q330 150 359 191Q389 153 413 162L383 196L360 192L334 202Z"/></g>
+<path d="M186 176Q219 224 269 169M316 167Q362 237 410 166" stroke="#230e1d" stroke-width="10" opacity=".5" fill="none"/>
+<g fill="url(#cusp)" stroke="#ffd0ad" stroke-width="2"><path d="M184 171Q208 166 221 198L236 182L253 199L272 160Q225 180 184 171Z"/><path id="leftValve28" d="M310 159Q330 150 359 191Q389 153 413 162L383 196L360 192L334 202Z"/></g>
+<g fill="none" stroke="#fff2cd" stroke-width="2.4" opacity=".65">
+ <path d="M194 176Q208 176 219 190M248 188L262 170M319 162Q333 165 345 180M375 181Q389 168 402 166"/>
+ <path d="M190 144C186 112 209 95 234 103M329 136Q329 107 358 103M161 196Q152 239 202 268M429 253Q418 298 402 312" opacity=".52"/>
+</g>
 <path d="M294 163C280 219 307 282 354 313" fill="none" stroke="#ffc2a3" opacity=".32" stroke-width="5"/>
 </g>
+<g id="labels28" display="none">
 <g class="fine"><path d="M139 119H183L214 133M135 211H176L218 190M146 286L233 260M455 142L371 131M452 253L379 237M447 309L391 266M302 329L314 279M439 54L375 68M148 60L196 65"/></g>
 <text x="81" y="115">Aurícula dreta</text><text x="73" y="207">Tricúspide</text><text x="81" y="282">Ventricle dret</text>
 <text x="514" y="138">Aurícula esquerra</text><text x="516" y="249">Cordes tendinoses</text><text x="516" y="305">Múscul papil·lar</text>
 <text x="465" y="50">Aorta</text><text x="86" y="56">Vena cava superior</text>
 <text x="354" y="283">VE</text><text x="300" y="343">Septe interventricular</text>
+</g>
 <g id="access"></g></g>
 <g id="detail">
 <g class="beat">
@@ -151,8 +179,8 @@ ${seq(42,i=>'<path d="M'+(199+i*4.9)+' '+(180-64*Math.sin(i/41*Math.PI)**.45)+' 
 <text x="444" y="313">Anell mitral</text>
 <g id="guides"></g><g id="prosthesis"></g>
 </g></svg>
-<div id="cap"></div><div id="hint"></div></article>
-<aside><div id="phase27"></div><output></output><div id="tip27"></div><button id="ajuda">Balletbó</button><button id="pause27">Pausa</button></aside>`
+<div id="cap"></div><div id="hint" role="status"></div></article>
+<aside><div id="phase27"></div><output></output><div id="tip27"></div><button id="clue28" hidden aria-expanded="false" aria-controls="labels28 tip27">Pista</button><button id="ajuda">Balletbó</button><button id="pause27">Pausa</button></aside>`
 const q=s=>box.querySelector(s),svg=q('svg'),hint=q('#hint'),tip=q('#tip27'),guide=q('#guides'),valve=q('#prosthesis')
 const gold='#ffd364',mint='#63ffdc'
 let phase=0,n=0,mode='',drag=null,cmd=0,x=87,y=290,angle=120,waiting=false,last=0,bad=false
@@ -176,30 +204,57 @@ function placeTool(){
  const opening=edges(sep)
  q('#access').innerHTML=`
  <defs>
- <radialGradient id="tela"><stop stop-color="#ba6553"/><stop offset=".65" stop-color="#edac88"/><stop offset="1" stop-color="#884139"/></radialGradient>
+ <radialGradient id="tela" cx=".45" cy=".37" r=".64"><stop stop-color="#f8c7a2"/><stop offset=".53" stop-color="#e4a481"/><stop offset=".84" stop-color="#af6456"/><stop offset="1" stop-color="#643439"/></radialGradient>
  <linearGradient id="rail"><stop stop-color="#456070"/><stop offset=".37" stop-color="#f6fcff"/><stop offset=".68" stop-color="#97b1c0"/><stop offset="1" stop-color="#465863"/></linearGradient>
  <mask id="camp21" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="400"><rect width="600" height="400" fill="white"/><path id="hole21" d="${opening}"/></mask>
  </defs>
  <g mask="url(#camp21)">
- <rect width="600" height="400" fill="#0b414d"/>
+ <rect width="600" height="400" fill="url(#drape28)"/>
+ ${[-1,1].map(side=>`<g transform="translate(300 0) scale(${side} 1)">
+  <path d="M-310 2L-110 87Q-182 77 -310 42ZM-306 255Q-244 238 -151 175L-306 289ZM-310 383L-165 290Q-224 341 -262 410Z" fill="#041e34" opacity=".27"/>
+  <path d="M-310 42Q-206 68 -145 81L-305 68ZM-310 298Q-256 269 -196 210L-306 330Z" fill="#a2e8de" opacity=".1"/>
+ </g>`).join('')}
+ <rect width="600" height="400" fill="url(#weave28)"/>
+ <rect x="103" y="-6" width="394" height="412" rx="143" fill="none" stroke="#0a3444" stroke-width="7" opacity=".78"/>
+ <rect x="103" y="-6" width="394" height="412" rx="143" fill="none" stroke="#80c9c3" stroke-width="1.5" stroke-dasharray="4 4"/>
+
  <rect x="114" y="5" width="372" height="390" rx="131" fill="url(#tela)" stroke="#28858c" stroke-width="14"/>
  <rect x="114" y="5" width="372" height="390" rx="131" fill="url(#grain)"/>
- <use href="#hole21" fill="none" stroke="#8d3737" stroke-width="30"/>
+ <rect width="600" height="400" fill="url(#lamp28)"/>
+ <use href="#hole21" fill="none" stroke="#77323b" stroke-width="43" opacity=".17"/>
+ <use href="#hole21" fill="none" stroke="#8d3737" stroke-width="28" opacity=".72"/>
  <use href="#hole21" fill="none" stroke="#ef9a78" stroke-width="17"/>
  <use href="#hole21" fill="none" stroke="#591928" stroke-width="10"/>
  </g>
  ${placement?'<rect x="260" y="93" width="80" height="222" rx="31" fill="#40e7cf22" stroke="#88fff0" stroke-dasharray="9 7" stroke-width="4"/><path d="M167 200H235l-18 -16M235 200l-18 16" stroke="#fff" fill="none" stroke-width="6"/>':''}
  <g id="sep21" transform="translate(${toolX} ${toolY})">
- <rect id="rack21" x="${-sep-10}" y="-132" width="${2*sep+34}" height="19" rx="4" fill="url(#rail)" stroke="#233d4d" stroke-width="3"/>
+ <use href="#rack21" transform="translate(4 7)" opacity=".34" style="filter:brightness(.15)"/>
+ <rect id="rack21" x="${-sep-10}" y="-132" width="${2*sep+34}" height="19" rx="4" fill="url(#steel)" stroke="#233d4d" stroke-width="3"/>
  <path id="teeth21" d="M${-sep} -118h${sep*2}" stroke="#3b5567" stroke-width="6" stroke-dasharray="2 5"/>
  ${[-1,1].map(d=>`<g id="blade${d}" transform="translate(${d*sep} 0)">
- <rect x="-10" y="-132" width="20" height="230" rx="8" fill="url(#rail)" stroke="#344355" stroke-width="3"/>
- ${[-75,0,75].map(y=>`<rect x="-14" y="${y-17}" width="28" height="34" rx="6" stroke="#465b6c" stroke-width="2" fill="url(#steel)"/><circle cy="${y}" r="5" fill="#374c5b"/><path d="M-3 ${y}h6" stroke="#c3d6e0" stroke-width="2"/>`).join('')}</g>`).join('')}
+ <rect x="-12" y="-128" width="30" height="236" rx="10" fill="#180c1b" opacity=".28"/>
+ <rect x="-10" y="-132" width="20" height="230" rx="8" fill="url(#blade28)" stroke="#344355" stroke-width="2"/>
+ <path d="M-6 -125V90" stroke="#faffff" opacity=".72"/>
+ <rect x="-13" y="-132" width="26" height="20" rx="4" fill="url(#steel)" stroke="#273745" stroke-width="2"/>
+ <path d="M-7 -122H7" stroke="#314552" stroke-width="3"/>
+ ${[-75,0,75].map(y=>`<g transform="translate(0 ${y})">
+  <g transform="scale(${d} 1)">
+   <path d="M-4 -14L-25 -10Q-31 -8 -31 0T-25 12L-4 17Z" fill="#1c1323" opacity=".5" transform="translate(0 5)"/>
+   <path d="M-4 -16L-25 -13Q-30 -12 -30 0T-25 13L-4 16Z" fill="url(#blade28)" stroke="#243e52" stroke-width="1.5"/>
+   <path d="M-26 -9Q-29 0 -26 9" fill="none" stroke="#e8ffff" stroke-width="2"/>
+  </g>
+  <rect x="-14" y="-17" width="28" height="34" rx="6" stroke="#465b6c" stroke-width="2" fill="url(#steel)"/>
+  <circle r="8" fill="#243745"/><circle r="6.5" fill="url(#blade28)"/>
+  <path d="M-4 2L4 -2" stroke="#233945" stroke-width="2.5"/>
+ </g>`).join('')}</g>`).join('')}
  ${placement?ring(0,0,40,gold)+dot(0,0,gold,16):''}
  </g>
  ${placement?'':`<path id="shaft21" d="M${right} 80H494V155" stroke="url(#steel)" stroke-width="15" fill="none"/>
+ <circle cx="498" cy="209" r="91" fill="#02111d" opacity=".56"/>
+ <circle cx="494" cy="202" r="91" fill="url(#blade28)"/>
  <circle cx="494" cy="202" r="87" fill="#041a29" stroke="#7798a9" stroke-width="3"/>
  <circle cx="494" cy="202" r="78" fill="none" stroke="#284553" stroke-width="7"/>
+ <circle cx="494" cy="202" r="69" fill="none" stroke="#84b3be" stroke-width="4" stroke-dasharray="1 9.84"/>
  <circle id="pct21" cx="494" cy="202" r="78" fill="none" stroke="#69f0d7" stroke-width="7" transform="rotate(-90 494 202)" stroke-dasharray="0 500"/>
  <circle cx="494" cy="202" r="60" fill="none" stroke="url(#rail)" stroke-width="9"/>
  <path d="M519 158q21 13 22 33l-9 -9m9 9l6 -11" fill="none" stroke="#fff" stroke-width="3"/>
@@ -296,14 +351,54 @@ function follow(a,b){
  return true
 }
 
+const clue=q('#clue28'),overview=q('#overview')
+let assisted=false,confirmed=0
+function identify(){
+ q('#labels28').setAttribute('display',assisted?'inline':'none')
+ clue.setAttribute('aria-expanded',String(assisted))
+ clue.textContent=assisted?'Amaga la pista':'Pista'
+ q('#cap').textContent=assisted?'COR EN SECCIÓ   ·   VE = ventricle esquerre':'COR EN SECCIÓ'
+ tip.textContent=assisted?'Comunica l’aurícula esquerra amb el ventricle esquerre.':'Sanz · On operem, Pradillos?'
+ hint.dataset.answer=confirmed?'ok':''
+ hint.textContent=confirmed?'✓ Mitral identificada, Pradillos!':'Toca la vàlvula mitral.'
+ overview.classList.toggle('found',confirmed>0)
+}
+function toggleClue(){
+ if(phase!==2||n!==2||confirmed||cmd)return
+ assisted=!assisted
+ identify()
+}
+clue.onpointerdown=toggleClue
+clue.onclick=e=>{if(e.detail===0)toggleClue()}
+
+function chooseValve(e){
+ // Hit-test in the contracting heart's coordinates, with finger padding.
+ const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(section.getScreenCTM().inverse())
+ const near=(cx,cy,rx,ry)=>Math.hypot((pt.x-cx)/rx,(pt.y-cy)/ry)<=1
+ if(near(361,180,63,38)){
+  confirmed=.62
+  identify()
+  return
+ }
+ // No stress command for an anatomy retry.
+ hint.dataset.answer='retry'
+ hint.textContent=near(228,180,54,34)?'És la tricúspide. Torna-ho a provar.':'Aquí no és. Torna a buscar la mitral.'
+}
+
 function paint(){
  const open=phase===2,remove=phase===3
- q('#overview').style.display=open?'':'none'
- for(const el of q('#overview').children)if(el.matches('text,.fine'))el.style.display=open&&n<2?'none':''
+ overview.style.display=open?'':'none'
+ clue.hidden=!(open&&n===2)
+ if(clue.hidden){
+  assisted=false;confirmed=0
+  overview.classList.remove('found')
+  q('#labels28').setAttribute('display','none')
+  hint.dataset.answer=''
+ }
  q('#detail').style.display=open?'none':''
  q('#leaflets').style.display=remove&&n<3?'':'none'
  q('#phase27').textContent=open?'03 · Accés':remove?'04 · Extracció':'05 · Implantació'
- q('#cap').textContent=open?'COR EN SECCIÓ   ·   VE = ventricle esquerre':'MITRAL   ·   Vista des de l’aurícula esquerra'
+ if(!open)q('#cap').textContent='MITRAL   ·   Vista des de l’aurícula esquerra'
  q('#ajuda').hidden=phase!==4||n!==0
  q('#ajuda').textContent=waiting?'En camí…':'Balletbó'
  guide.innerHTML=''
@@ -315,9 +410,8 @@ function paint(){
    tip.textContent=n?'Fes una volta i quart. Si la tensió puja, atura’t.':'Agafa el punt groc i deixa’l dins el contorn verd.'
    placeTool()
   }else{
-   q('#access').innerHTML=ring(361,179,44,gold)+'<text x="517" y="188">Mitral</text><path d="M407 179L488 182" class="fine"/>'
-   hint.textContent='Toca la mitral entre l’aurícula i el ventricle esquerres.'
-   tip.textContent='Identifica les cavitats i l’aparell subvalvular.'
+   q('#access').replaceChildren()
+   identify()
   }
   return
  }
@@ -368,12 +462,12 @@ function miss(){
 function advance(){cmd=2;bad=false}
 function stop(){drag=null;bad=false}
 svg.onpointerdown=e=>{
- if(drag||cmd||checking>0)return
+ if(drag||cmd||checking>0||confirmed>0)return
  const [a,b]=point(e)
  svg.setPointerCapture(e.pointerId)
  drag={id:e.pointerId,a,b,angle:bearing(a,b),time:performance.now(),x,y}
  if(phase===2){
-  if(n===2){if(dist(a,b,361,179)<60)advance();stop()}
+  if(n===2){stop();chooseValve(e)}
   else if(n===0){
    if(Math.abs(a-toolX)>61||Math.abs(b-toolY)>130)stop()
    else{drag.x=toolX;drag.y=toolY}
@@ -446,7 +540,7 @@ svg.onpointercancel=()=>{
 }
 q('#ajuda').onpointerdown=()=>{if(!waiting){waiting=true;cmd=3;paint()}}
 q('#pause27').onpointerdown=()=>{cmd=4;stop()}
-for(const type of ['touchstart','touchmove','touchend','touchcancel'])window.addEventListener(type,e=>{if(document.getElementById("sutura")?.contains(e.target)||box.contains(e.target)||document.getElementById("via")?.contains(e.target)){e.stopImmediatePropagation();e.preventDefault()}},{capture:true,passive:false})
+for(const type of ['touchstart','touchmove','touchend','touchcancel'])window.addEventListener(type,e=>{if(document.getElementById("sutura")?.contains(e.target)||box.contains(e.target)||document.getElementById("via")?.contains(e.target)){e.stopImmediatePropagation();if(e.cancelable)e.preventDefault()}},{capture:true,passive:false})
 // Integrate phase so changes in the monitor rate never restart a contraction.
 let previousTime=0,cycle=0
 const roots=q('.roots'),section=q('#overview .beat'),closeup=q('#detail .beat')
@@ -484,13 +578,17 @@ window.heartView=(p,step,s,stress,rate,ox,bp,low)=>{
  if(key!==mode){
   if(phase!==p){
    stop()
-   if(p===2){waiting=false;turn=load=0;locked=false;toolX=97;toolY=201}
+   if(p===2){assisted=false;confirmed=0;waiting=false;turn=load=0;locked=false;toolX=97;toolY=201}
    if(p===3){x=300;y=202;angle=0}
    if(p===4){x=86;y=291;angle=120;mark=checking=0;waiting=false}
    const group=q(p===2?'#overview':'#detail')
    group.classList.remove('enter');group.getBoundingClientRect();group.classList.add('enter')
   }
   phase=p;n=step;mode=key;box.hidden=false;paint()
+ }
+ if(p===2&&step===2&&confirmed>0){
+  confirmed=Math.max(0,confirmed-dt)
+  if(!confirmed)advance()
  }
  if(p===2&&step===1&&load>0){
   load=Math.max(0,load-dt*(locked?.64:drag?.19:.54))

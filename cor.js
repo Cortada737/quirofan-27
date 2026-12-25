@@ -21,6 +21,8 @@ box.innerHTML=`<style>
 #cor .fine{stroke:#99c9ce;stroke-width:1;fill:none}
 #cor .beat{transform-origin:300px 202px;animation:beat27 var(--beat,.85s) infinite}
 @keyframes beat27{0%,32%,100%{transform:scale(1)}14%{transform:scale(1.018,.976)}}
+#cor .flow>g{transform-box:fill-box;transform-origin:center;animation:open22 var(--beat,.8s) infinite}
+@keyframes open22{0%,24%,100%{transform:scaleY(1)}45%,79%{transform:scaleY(.16)}}
 #cor .enter{transform-origin:center;animation:in27 .55s ease-out}
 @keyframes in27{from{transform:scale(.62);opacity:.2}}
 #cor #tip27{font-size:.87em;color:#bbd9e8;line-height:1.3}
@@ -83,7 +85,7 @@ ${seq(42,i=>'<path d="M'+(199+i*4.9)+' '+(180-64*Math.sin(i/41*Math.PI)**.45)+' 
 <aside><div id="phase27"></div><output></output><div id="tip27"></div><button id="ajuda">Balletbó</button><button id="pause27">Pausa</button></aside>`
 const q=s=>box.querySelector(s),svg=q('svg'),hint=q('#hint'),tip=q('#tip27'),guide=q('#guides'),valve=q('#prosthesis')
 const gold='#ffd364',mint='#63ffdc'
-let phase=0,n=0,mode='',drag=null,cmd=0,x=87,y=290,angle=120,work=0,waiting=false,last=0,progress=0,mark=0,bad=false
+let phase=0,n=0,mode='',drag=null,cmd=0,x=87,y=290,angle=120,waiting=false,last=0,bad=false
 const ring=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="7 5"/>`
 const dot=(x,y,c,r=9)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#0a222f" stroke-width="2"/>`
 const dist=(a,b,c=300,d=202)=>Math.hypot(a-c,b-d)
@@ -169,12 +171,81 @@ function rotate(a,b){
  if(diff<=0)return
  const speed=diff*1000/dt
  load=Math.min(1,load+diff*(.00085+.0085*Math.max(0,Math.min(1,(speed-240)/260))))
- if(load>=1){locked=true;window.cue27?.('alarm');stop();tension();return}
- const old=turn
+ if(load>=1){locked=true;stop();tension();return}
  turn=Math.min(450,turn+diff)
- if(Math.floor(old/30)!==Math.floor(turn/30))window.cue27?.('click')
  showTurn()
  if(turn>=449){turn=450;stop();advance()}
+}
+
+const cuts=[[214,159],[382,166],[300,278]]
+const fixes=[-135,45,-45,135]
+let checkTime=0
+function scissors(a,b,t){
+ const gap=16*(1-Math.sin(Math.PI*t))
+ return `<g transform="translate(${a} ${b}) rotate(36)" stroke-linejoin="round">
+ ${[-1,1].map(s=>`<g transform="rotate(${s*gap} -28 0)">
+ <path d="M5 0Q-5 ${4*s} -28 ${4*s}L-74 ${10*s}" fill="none" stroke="#1b374a" stroke-width="9"/>
+ <path d="M5 0Q-5 ${4*s} -28 ${4*s}L-74 ${10*s}" fill="none" stroke="url(#steel)" stroke-width="6"/>
+ <ellipse cx="-86" cy="${12*s}" rx="14" ry="10" stroke="url(#steel)" stroke-width="6" fill="none"/></g>`).join('')}
+ <circle cx="-28" r="5" fill="#d2e3e7" stroke="#203343"/></g>`
+}
+function cutView(){
+ const [a,b]=cuts[n]
+ guide.innerHTML=cuts.map(([cx,cy],i)=>`<g transform="translate(${cx} ${cy})">
+ <path d="${i<n?'M0 -34Q-2 -15 -10 -10M0 34Q4 19 13 10':'M0 -34Q-5 0 0 34'}" stroke="#341f2d" stroke-width="10" fill="none"/>
+ <path d="${i<n?'M0 -34Q-2 -15 -10 -10M0 34Q4 19 13 10':'M0 -34Q-5 0 0 34'}" stroke="${i<n?mint:i===n?gold:'#ede6ce'}" stroke-width="5" fill="none"/>
+ ${i<n?'<path d="M-9 0l6 7 15 -18" stroke="#65ffe1" stroke-width="5" fill="none"/>':''}</g>`).join('')
+ guide.innerHTML+=`<path d="M${a-50} ${b}h100" stroke="#162b36" stroke-width="6" stroke-dasharray="5 9"/>
+ <path d="M${a+31} ${b-10}l10 10 -10 10" stroke="white" fill="none" stroke-width="4"/>`+ring(a+54,b,19,mint)+dot(a-54,b,gold,16)
+ valve.innerHTML=scissors(a-54+(drag?.amount||0)*108,b,drag?.amount||0)
+ hint.textContent='Fes lliscar les tisores del punt groc al cercle verd.'
+ tip.textContent='Fil '+(n+1)+' de 3 · Travessa només el fil marcat.'
+}
+function liftView(){
+ guide.innerHTML=`<rect x="17" y="225" width="139" height="138" rx="26" fill="url(#steel)" stroke="#dbe5e8" stroke-width="3"/>
+ <rect x="25" y="233" width="123" height="122" rx="22" fill="#254451"/>`+ring(86,294,53,mint)+'<text x="86" y="300">Safata</text>'
+ const gap=drag?11:24
+ valve.innerHTML=`<g transform="translate(${x} ${y})">
+ <ellipse cy="9" rx="69" ry="54" fill="#28081777"/>
+ <ellipse rx="65" ry="49" fill="url(#cusp)" stroke="#ae6258" stroke-width="5"/>
+ <path d="M-64 -4Q-33 -25 -4 -7Q22 9 63 -5Q27 30 3 12Q-28 -4 -64 -4" fill="#583038" stroke="#f7c09d" stroke-width="3"/>
+ ${[-1,1].map(s=>`<path d="M${s*gap} 0Q${65+s*20} -47 102 -102" fill="none" stroke="#18313d" stroke-width="12"/><path d="M${s*gap} 0Q${65+s*20} -47 102 -102" fill="none" stroke="url(#steel)" stroke-width="8"/>`).join('')}
+ ${drag?'':dot(0,0,gold,14)}</g>`
+ hint.textContent='Agafa la vàlvula amb les pinces i deixa-la a la safata.'
+ tip.textContent=drag?'Pinces tancades · Deixa-la anar dins el cercle.':'Tres fils tallats. Agafa-la pel centre.'
+}
+function anchors(){
+ const index=checkTime>0?4:n-3
+ const t=drag?.amount||0
+ guide.innerHTML=''
+ valve.innerHTML+=fixes.map((angle,i)=>{
+  const fixed=i<index,active=i===index
+  const [a,b]=polar(angle,91),[u,v]=polar(angle,153-62*t)
+  if(fixed)return `<g transform="translate(${a} ${b}) rotate(${angle})"><path d="M-13 -6L13 6M-13 6L13 -6" stroke="#18334a" stroke-width="8"/><path d="M-13 -6L13 6M-13 6L13 -6" stroke="${mint}" stroke-width="4"/></g>`
+  if(!active)return dot(a,b,'#c7d7de',8)
+  return `<path d="M${a} ${b}L${u} ${v}" stroke="#162735" stroke-width="9"/><path d="M${a} ${b}L${u} ${v}" stroke="white" stroke-width="3" stroke-dasharray="4 5"/>`+ring(a,b,21,mint)+dot(u,v,gold,17)
+ }).join('')
+ if(checkTime>0){
+  q('#cap').textContent='DRA. SANZ   ·   COMPROVACIÓ FINAL'
+  hint.textContent='La pròtesi s’obre i es tanca amb cada batec.'
+  tip.textContent='4 de 4 · Pròtesi fixada. Ritme estable.'
+  valve.querySelector('.discs').classList.add('flow')
+ }else{
+  tip.textContent='Fixació '+(index+1)+' de 4 · Alterna els costats per repartir la tensió.'
+  hint.textContent='Tensa el fil groc fins al cercle verd i deixa’l anar.'
+ }
+}
+function lineTask(){return phase===3&&n<3||phase===4&&n>=3}
+function strokeEnds(){
+ if(phase===3){const [a,b]=cuts[n];return [a-54,b,a+54,b]}
+ return [...polar(fixes[n-3],153),...polar(fixes[n-3],91)]
+}
+function follow(a,b){
+ const [sx,sy,ex,ey]=strokeEnds(),dx=ex-sx,dy=ey-sy
+ const t=Math.max(0,Math.min(1,((a-sx)*dx+(b-sy)*dy)/(dx*dx+dy*dy)))
+ if(dist(a,b,sx+t*dx,sy+t*dy)>46){stop();paint();miss();return false}
+ drag.amount=t
+ return true
 }
 
 function paint(){
@@ -202,11 +273,9 @@ function paint(){
   }
   return
  }
- if(remove&&n<3){
-  let a=-90+progress
-  guide.innerHTML=ring(300,202,105,gold)+dot(...polar(a,105),gold,13)+`<circle cx="300" cy="202" r="105" fill="none" stroke="${mint}" stroke-width="6" transform="rotate(-90 300 202)" stroke-dasharray="${progress*1.8326} 700"/>`
-  hint.textContent='Ressegueix el cercle des del punt groc en sentit horari.'
-  tip.textContent='Vel anterior A1–A3 · Vel posterior P1–P3. Recorregut '+Math.round(progress/3.6)+'%'
+ if(remove){
+  if(n<3)cutView()
+  else liftView()
   return
  }
  if(!remove&&!n){
@@ -214,30 +283,23 @@ function paint(){
   tip.textContent='La referència superior és la vàlvula aòrtica.'
   return
  }
- const placed=!remove&&n>=2, aligned=error()<=9
- let r=placed?85:remove?58:54
- if(remove)guide.innerHTML=ring(83,293,59,mint)+'<text x="83" y="302">Safata</text>'
- else guide.innerHTML=ring(300,202,88,mint)+dot(300,108,mint,11)
- valve.innerHTML=`<g transform="translate(${x} ${y}) scale(${r/85}) rotate(${angle})">
- <circle r="83" fill="#141d29" stroke="url(#steel)" stroke-width="16"/>
+ const placed=n>=2,aligned=error()<=9
+ guide.innerHTML=ring(300,202,88,mint)+dot(300,108,mint,11)
+ valve.innerHTML=`<g transform="translate(${x} ${y}) scale(${placed?1:.64}) rotate(${angle})">
+ <circle r="83" fill="url(#pit)" stroke="url(#steel)" stroke-width="16"/>
  <circle r="81" fill="none" stroke="#394953" stroke-width="6" stroke-dasharray="2 6"/>
- ${remove?'<ellipse rx="65" ry="54" fill="url(#cusp)"/><path d="M-65 0Q-26 -34 0 0T65 0" fill="#562b36" stroke="#a24a4a" stroke-width="7"/>':'<path d="M-68 -5A68 68 0 0 1 68 -5Z M-68 5A68 68 0 0 0 68 5Z" fill="#304255" stroke="url(#steel)" stroke-width="4"/><path d="M-51 -20L-8 -54M10 55L47 20" stroke="#97adb5" stroke-width="5"/>'}
+ <g class="discs">
+ <g><path d="M-68 -5A68 68 0 0 1 68 -5Z" fill="#304255" stroke="url(#steel)" stroke-width="4"/><path d="M-51 -20L-8 -54" stroke="#97adb5" stroke-width="5"/></g>
+ <g><path d="M-68 5A68 68 0 0 0 68 5Z" fill="#304255" stroke="url(#steel)" stroke-width="4"/><path d="M10 55L47 20" stroke="#97adb5" stroke-width="5"/></g>
+ </g>
  ${dot(83,0,aligned?mint:gold,12)}</g>`
- if(remove){
-  hint.textContent='Arrossega la vàlvula retirada fins a la safata.'
-  tip.textContent='Extracció · Mantén la peça agafada fins a la safata.'
- }else if(!placed){
+ if(!placed){
   hint.textContent='Arrossega la pròtesi al centre de l’anell i deixa-la anar.'
   tip.textContent='Centrat · '+Math.round(dist(x,y))+' unitats de joc'
  }else if(n===2){
   hint.textContent='Gira la vora daurada fins a la marca verda. Deixa-la anar.'
   tip.textContent='Desviació '+Math.round(error())+'° · Tolerància del joc ±9°'
- }else{
-  guide.innerHTML+=`<circle cx="300" cy="202" r="100" fill="none" stroke="${mint}" stroke-width="7" stroke-dasharray="${mark*628} 640" transform="rotate(-90 300 202)"/>`
-  valve.innerHTML+='<text x="300" y="207">FIXA</text>'
-  hint.textContent='Mantén premut el centre fins que es tanqui el cercle.'
-  tip.textContent='Pròtesi centrada i orientada · '+Math.round(mark*100)+'%'
- }
+ }else anchors()
 }
 function point(e){let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return [p.x,p.y]}
 function miss(){
@@ -247,7 +309,7 @@ function miss(){
 function advance(){cmd=2;bad=false}
 function stop(){drag=null;bad=false}
 svg.onpointerdown=e=>{
- if(drag||cmd)return
+ if(drag||cmd||checkTime>0)return
  const [a,b]=point(e)
  svg.setPointerCapture(e.pointerId)
  drag={id:e.pointerId,a,b,angle:bearing(a,b),time:performance.now(),x,y}
@@ -261,13 +323,15 @@ svg.onpointerdown=e=>{
    if(locked||r<23||r>106)stop()
    else drag.angle=knob(a,b)
   }
- }else if(phase===3&&n<3){
-  if(dist(a,b,...polar(-90+progress,105))>47)stop()
+ }else if(lineTask()){
+  const [sx,sy]=strokeEnds()
+  if(dist(a,b,sx,sy)>40){stop();miss();return}
+  drag.amount=0
  }else if(phase===4&&n===0)stop()
- else if(phase===4&&n>=2){
-  let r=dist(a,b)
-  if(n===2&&(r<44||r>128)||n>2&&r>49){stop();miss()}
+ else if(phase===4&&n===2){
+  if(dist(a,b)<44||dist(a,b)>128){stop();miss()}
  }else if(dist(a,b,x,y)>73)stop()
+ else if(phase===3)paint()
 }
 svg.onpointermove=e=>{
  if(!drag||drag.id!==e.pointerId)return
@@ -278,16 +342,12 @@ svg.onpointermove=e=>{
   toolY=Math.min(260,Math.max(158,drag.y+b-drag.b))
   q('#sep21').setAttribute('transform','translate('+toolX+' '+toolY+')')
   return
- }else if(phase===3&&n<3){
-  if(Math.abs(dist(a,b)-105)>43||Math.abs(delta)>58){stop();miss();return}
-  progress=Math.max(n*120,Math.min(360,progress+delta))
-  if(progress>=(n+1)*120-4){progress=Math.max(progress,(n+1)*120);advance();if(n===2)stop()}
- }else if(phase===4&&n>=2){
-  if(n===2){
+ }else if(lineTask()){
+  if(!follow(a,b))return
+ }else if(phase===4&&n===2){
    const prev=error();angle=wrap(angle+delta)
    if(error()>prev+1)bad=true
    if(error()<prev||error()<=9)bad=false
-  }else if(dist(a,b)>52){stop();miss();return}
  }else{
   x=Math.max(45,Math.min(550,drag.x+a-drag.a));y=Math.max(60,Math.min(339,drag.y+b-drag.b))
  }
@@ -302,38 +362,47 @@ svg.onpointerup=e=>{
    else{toolX=97;toolY=201}
   }
  }
- else if(phase===3&&n===3){if(dist(x,y,83,293)<49)advance();else{x=300;y=202;miss()}}
+ else if(lineTask()){
+  if(!follow(...point(e)))return
+  const end=strokeEnds().slice(2)
+  if(drag.amount>.68&&dist(...point(e),...end)<36){
+   if(phase===4&&n===6)checkTime=2.65
+   else advance()
+  }else{stop();paint();hint.textContent='Acaba el gest dins el cercle verd.';return}
+ }
+ else if(phase===3&&n===3){if(dist(x,y,86,294)<52)advance();else{x=300;y=202;miss()}}
  else if(phase===4&&n===1){if(dist(x,y)<24){x=300;y=202;advance()}else miss()}
  else if(phase===4&&n===2){if(error()<=9){angle=-90;advance()}else miss()}
  stop();paint()
 }
 svg.onpointercancel=()=>{
  stop()
- if(phase===2&&n===0){toolX=97;toolY=201;paint()}
+ if(phase===2&&n===0){toolX=97;toolY=201}
+ if(phase===3&&n===3){x=300;y=202}
+ paint()
 }
 q('#ajuda').onpointerdown=()=>{if(!waiting){waiting=true;cmd=3;paint()}}
 q('#pause27').onpointerdown=()=>{cmd=4;stop()}
 for(const type of ['touchstart','touchmove','touchend','touchcancel'])window.addEventListener(type,e=>{if(document.getElementById("sutura")?.contains(e.target)||box.contains(e.target)||document.getElementById("via")?.contains(e.target)){e.stopImmediatePropagation();e.preventDefault()}},{capture:true,passive:false})
 let previousTime=0
 window.heartView=(p,step,s,stress,rate,ox,bp,low)=>{
- const stitch=window.sutureView?.(p===5&&s===3,step); if(p===5){box.hidden=true;stop();mode="";phase=0;cmd=0;return stitch??-1}
+ const stitch=window.sutureView?.(p===5&&s===3,step,p===5&&s!==0); if(p===5){box.hidden=true;stop();mode="";phase=0;cmd=0;return stitch??-1}
  const now=performance.now(),dt=Math.min(.09,(now-previousTime)/1000);previousTime=now
  if(s!==3||p<2||p>4){
   box.hidden=true;stop();cmd=0;mode=''
-  if(p<2||p>4||s===0){phase=0;progress=mark=work=0;waiting=false}
+  if(p<2||p>4||s===0){phase=0;checkTime=0;waiting=false}
   return 0
  }
  const key=p+'-'+step
  if(key!==mode){
   if(phase!==p){
-   stop();work=0
+   stop()
    if(p===2){waiting=false;turn=load=0;locked=false;toolX=97;toolY=201}
-   if(p===3){progress=0;x=300;y=202;angle=0}
-   if(p===4){x=86;y=291;angle=120;mark=0;waiting=false}
+   if(p===3){x=300;y=202;angle=0}
+   if(p===4){x=86;y=291;angle=120;checkTime=0;waiting=false}
    const group=q(p===2?'#overview':'#detail')
    group.classList.remove('enter');group.getBoundingClientRect();group.classList.add('enter')
   }
-  if(p===2)work=0
   phase=p;n=step;mode=key;box.hidden=false;paint()
  }
  if(p===2&&step===1&&load>0){
@@ -341,11 +410,9 @@ window.heartView=(p,step,s,stress,rate,ox,bp,low)=>{
   if(locked&&load<.32)locked=false
   tension()
  }
- if(p===3&&step<3&&progress>=(step+1)*120-4){advance();if(step===2)stop()}
- if(p===4&&step>=3&&drag){
-  mark=Math.min(1,mark+dt*.56)
-  if(mark>=(step-2)/4){advance();if(step===6)stop()}
-  paint()
+ if(p===4&&step===6&&checkTime>0){
+  checkTime=Math.max(0,checkTime-dt)
+  if(!checkTime)advance()
  }
  const out=q('output')
  out.textContent='FC   '+Math.round(rate)+' bpm\nSpO₂   '+Math.round(ox)+' %\nPA   '+Math.round(bp)+'/'+Math.round(low)+'\n'+(stress>45?'Sanz · Alerta':stress>29?'En descens':'Estable')+'\nSanz: '+Math.min(62,Math.floor(stress))+'/62'

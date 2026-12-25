@@ -155,7 +155,6 @@ function answer(n){
  el('.question').hidden=hint.hidden=true
  el('.feedback').hidden=next.hidden=false
  el('.result').className=ok?'result':'result miss'
- window.cue27?.(ok?'correct':'wrong')
  el('.result').textContent=ok?'✓ Correcte, Pradillos!':'✕ Resposta incorrecta'
  el('.solution').textContent='Opció '+q.key+' · '+q.options[q.key-1]
  el('.reason').textContent=q.why

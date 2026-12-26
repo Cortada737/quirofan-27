@@ -17,6 +17,7 @@ window.deliveryCaption=k=>{
  card.hidden=!k
  card.classList.toggle('alarma',k===3)
  if(!k)return
+ if(k===3)window.so27?.alert()
  card.querySelector('img').src=k===3?'Sanz.png':'Balletbo.png'
  card.querySelector('b').textContent=k===3?'Dra. Sanz':'Dra. Balletbó'
  card.querySelector('span').textContent=['','Et passo el bisturí.','Aquí tens la pròtesi mitral mecànica.','Cauen les constants! Porto el catèter.'][k]

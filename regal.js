@@ -178,6 +178,7 @@ share.onclick=async()=>{
  catch(e){if(e.name!=='AbortError'){share.hidden=true;save.focus()}}
 }
 function reveal(){
+ if(!notice.hidden)window.so27?.diploma()
  notice.hidden=open.hidden=true
  panel.hidden=false
  load()
@@ -190,7 +191,7 @@ q('#surt27').onclick=()=>{panel.hidden=true;open.hidden=false;document.getElemen
 window.birthdayReport=show=>{
  panel.hidden=open.hidden=true
  notice.hidden=!show
- if(show)read.focus({preventScroll:true})
+ if(show){window.so27?.notice();read.focus({preventScroll:true})}
 }
 // Prepare the file during the quiz without revealing the surprise.
 new MutationObserver(()=>{if(!document.getElementById('mir').hidden)load()})

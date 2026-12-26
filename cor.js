@@ -297,6 +297,7 @@ function rotate(a,b){
  const speed=diff*1000/dt
  load=Math.min(1,load+diff*(.00085+.0085*Math.max(0,Math.min(1,(speed-240)/260))))
  if(load>=1){locked=true;stop();tension();return}
+ if(Math.floor(turn/30)!==Math.floor((turn+diff)/30))window.so27?.ratchet()
  turn=Math.min(450,turn+diff)
  showTurn()
  if(turn>=449){turn=450;stop();advance()}
@@ -516,7 +517,7 @@ svg.onpointerup=e=>{
  if(!drag||drag.id!==e.pointerId)return
  if(phase===2){
   if(n===0){
-   if(dist(toolX,toolY)<64){toolX=300;toolY=202;advance()}
+   if(dist(toolX,toolY)<64){toolX=300;toolY=202;window.so27?.place();advance()}
    else{toolX=97;toolY=201}
   }
  }
@@ -524,11 +525,11 @@ svg.onpointerup=e=>{
   if(!follow(...point(e)))return
   const end=strokeEnds().slice(2)
   if(drag.amount>.68&&dist(...point(e),...end)<36){
-   advance()
+   window.so27?.snip();advance()
   }else{stop();paint();hint.textContent='Acaba el gest dins el cercle verd.';return}
  }
  else if(phase===3&&n===3){if(dist(x,y,86,294)<52)advance();else{x=300;y=202;miss()}}
- else if(phase===4&&n===1){if(dist(x,y)<24){x=300;y=202;advance()}else miss()}
+ else if(phase===4&&n===1){if(dist(x,y)<24){x=300;y=202;window.so27?.place();advance()}else miss()}
  else if(phase===4&&n===2){if(error()<=9){angle=-90;advance()}else miss()}
  stop();paint()
 }
@@ -545,7 +546,10 @@ for(const type of ['touchstart','touchmove','touchend','touchcancel'])window.add
 let previousTime=0,cycle=0
 const roots=q('.roots'),section=q('#overview .beat'),closeup=q('#detail .beat')
 function pulse(dt,rate){
+ const before=cycle
  cycle=(cycle+dt*(rate>0?rate:72)/60)%1
+ const crossed=t=>before<=t&&cycle>t || (cycle<before&&(t>=before||t<cycle))
+ if((phase!==2||n>=2)&&crossed(.075))window.so27?.pulse(rate)
  const ramp=(a,b)=>{
   const t=Math.max(0,Math.min(1,(cycle-a)/(b-a)))
   return t*t*(3-2*t)
@@ -560,6 +564,8 @@ function pulse(dt,rate){
  }else{
   closeup.setAttribute('transform','translate(300 202) rotate('+(-.58*twist)+') scale('+(1-.015*twist)+' '+(1-.024*twist+.006*atria)+') translate(-300 -202)')
   if(checking>0){
+   if(crossed(.11))window.so27?.valve(true)
+   if(crossed(.52))window.so27?.valve(false)
    const closed=ramp(.03,.11)-ramp(.42,.52)
    for(const disc of valve.querySelectorAll('.flow>g'))disc.style.transform='scaleY('+(.16+.84*closed)+')'
   }

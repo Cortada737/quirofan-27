@@ -22,8 +22,13 @@ body>main,body>section,body>#cor,body>#via,body>#sutura{position:absolute;inset:
 html{width:100%;height:100%;background:#06192c;overflow:hidden}
 body{position:fixed;inset:0;width:var(--width,100%);height:var(--height,100%);overflow:hidden}
 body>main,#game{width:100%!important;height:100%!important}
-#max27{position:absolute;z-index:15;right:calc(var(--right) + (100% - var(--left) - var(--right)) * .024);top:calc(var(--top) + (100% - var(--top) - var(--bottom)) * .043);border:1px solid #65edd288;color:#e1fff9;background:#082634dc;border-radius:12px;padding:0 1.3vw;font:650 clamp(11px,3.2vh,17px) system-ui;height:11vh;min-height:28px;max-width:29vw;cursor:pointer}
-#max27:active{background:#155868}
+#controls27{position:absolute;z-index:15;right:calc(var(--right) + (100% - var(--left) - var(--right)) * .024);top:calc(var(--top) + (100% - var(--top) - var(--bottom)) * .043);display:flex;gap:6px;align-items:center}
+#controls27 button{border:1px solid #65edd288;color:#e1fff9;background:#082634dc;border-radius:12px;padding:0 1.3vw;font:650 clamp(11px,3.2vh,17px) system-ui;height:11vh;min-height:28px;max-width:29vw;cursor:pointer}
+#controls27 #so27{padding:0;aspect-ratio:1;min-width:32px;min-height:32px;color:#75f3d3}
+#so27 svg{width:60%;height:60%;vertical-align:middle}
+#so27[aria-pressed="false"]{color:#ffb5a4}
+#so27[aria-pressed="true"] .muted,#so27[aria-pressed="false"] .waves{display:none}
+#controls27 button:active{background:#155868}
 body>#cor,body>#via,body>#sutura{padding:var(--marges)}
 canvas{display:block;background:#06192c;min-width:0;width:100%;height:100%;min-height:0;outline:0}
 section{padding:var(--marges,24px);text-align:center;background:linear-gradient(110deg,#05152d,#0b4a53)}
@@ -36,9 +41,13 @@ body>#turn{z-index:100}#turn,[hidden]{display:none}
 </head>
 <body>
 <div id="insets" aria-hidden="true"></div><main><canvas id="game" tabindex="0" aria-label="A salvar vides"></canvas></main>
+<div id="controls27"><button hidden id="so27" type="button" aria-label="So">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="waves" d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9.3 9.3 0 0 1 0 13"/><path class="muted" d="m16 9 6 6m0-6-6 6"/></svg>
+</button></div>
 <section id="splash"><strong>QUIRÒFAN POFABO</strong><h1>A salvar vides</h1><progress max="1" value="0"></progress><p id="status">Preparem el quiròfan…</p></section>
 <section id="turn"><strong>QUIRÒFAN POFABO</strong><h1>Doctora Pradillos</h1>Gira el mòbil per jugar en horitzontal.</section>
-<script src="mir.js?v=30"></script><script src="regal.js?v=30"></script><script src="pantalla.js?v=30"></script><script src="lliurament.js?v=30"></script><script src="via.js?v=30"></script><script src="sutura.js?v=30"></script><script src="cor.js?v=30"></script><script>
+<script src="mir.js?v=31"></script><script src="regal.js?v=31"></script><script src="pantalla.js?v=31"></script><script src="so.js?v=31"></script><script src="lliurament.js?v=31"></script><script src="via.js?v=31"></script><script src="sutura.js?v=31"></script><script src="cor.js?v=31"></script><script>
 const game=document.getElementById('game'),splash=document.getElementById('splash'),path='Build/Estudi27_Web.';
 let started=false,instance;
 function fail(msg){splash.hidden=false;document.getElementById('status').textContent='No s’ha pogut obrir el joc. Torna a carregar la pàgina.';console.error(msg)}
@@ -61,13 +70,13 @@ async function launch(){
   if(typeof window[fn]!=='function'){fail('Falta '+name);return}
  }
  const loader=document.createElement('script');
- loader.src=path+'loader.js?v=30';loader.onerror=fail;
+ loader.src=path+'loader.js?v=31';loader.onerror=fail;
  loader.onload=async()=>{
   try{
    // Cap at roughly 1.65 megapixels on retina screens.
    const scale=Math.min(devicePixelRatio,2.5,Math.sqrt(1650000/(game.clientWidth*game.clientHeight)));
    instance=await createUnityInstance(game,{companyName:"Regal d'aniversari",productName:'A salvar vides',productVersion:'2.0',
-    devicePixelRatio:scale,dataUrl:path+'data?v=30',codeUrl:path+'wasm?v=30',frameworkUrl:path+'framework.js?v=30',
+    devicePixelRatio:scale,dataUrl:path+'data?v=31',codeUrl:path+'wasm?v=31',frameworkUrl:path+'framework.js?v=31',
     showBanner:(message,type)=>type==='error'?fail(message):console.warn(message)},p=>document.querySelector('progress').value=p);
    splash.hidden=true;game.focus({preventScroll:true})
   }catch(e){fail(e)}

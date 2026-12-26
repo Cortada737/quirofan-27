@@ -336,7 +336,7 @@ next.onclick=()=>{
 for(const type of ['touchstart','touchmove','touchend','touchcancel','pointerdown','pointerup','keydown','keyup'])
  panel.addEventListener(type,e=>e.stopPropagation())
 window.cardiologyQuiz=start=>{
- if(start&&done)drawRound()
+ if(start&&done){window.so27?.quiz();drawRound()}
  return done?1:0
 }
 })()

@@ -87,7 +87,7 @@ function trace(e){
   for(let i=Math.min(knot+3,32);i>knot;i--){
    if(!near(p,loop(i),39))continue
    knot=i
-   if(knot===32){finished=performance.now()+820;reset()}
+   if(knot===32){window.so27?.thread();finished=performance.now()+820;reset()}
    drawKnot();break
   }
   return
@@ -98,7 +98,7 @@ function trace(e){
  render()
  needle(p.x,p.y,dir)
  q('#loose').setAttribute('d','M'+a+' '+b+' Q'+(a-58)+' '+p.y+' '+(p.x-45)+' '+(p.y-dir*34))
- if(near(p,[a,dest],33)){n++;reset();render()}
+ if(near(p,[a,dest],33)){window.so27?.thread();n++;reset();render()}
 }
 svg.onpointerdown=e=>{
  if(id!==null||finished)return

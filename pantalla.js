@@ -23,7 +23,7 @@ window.marc27=()=>{
  const allowed=request && (document.fullscreenEnabled||document.webkitFullscreenEnabled)
  if(!allowed)return
  btn.hidden=true;btn.id='max27';btn.type='button'
- document.body.append(btn)
+ document.getElementById('controls27').append(btn)
  let menu=false
  const full=()=>document.fullscreenElement||document.webkitFullscreenElement
  function update(){

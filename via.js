@@ -34,6 +34,7 @@ function reset(){
 }
 function stage(n){
  step=n;id=null;reset()
+ if(n===0||n===3)window.so27?.monitor(n===3,true)
  q('#constVia').textContent=n===3?'FC 76 · SpO₂ 98% · PA 118/76':'FC 46 · SpO₂ 84% · PA 79/47'
  q('header').style.color=n===3?'#8cffde':'#ffb49e'
  q('#vstage').textContent=['01 / Localitza','02 / Orienta','03 / Avança','Via recuperada'][n]
@@ -105,6 +106,7 @@ window.venousView=active=>{
  q('#tool27 circle').setAttribute('stroke','#ffe096')
  stage(0);explore(61,155)
  }
+ window.so27?.monitor(step===3)
  return done&&performance.now()>done?1:0
 }
 })()

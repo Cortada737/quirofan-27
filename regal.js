@@ -89,7 +89,7 @@ function compose({data:d,img},vertical){
  rect(0,0,w,h,paper);rect(0,0,w,12,teal)
  c.strokeStyle='#c1d8ce';c.lineWidth=2;c.strokeRect(19,27,w-38,h-46)
  rect(48,57,38,12,teal);rect(61,44,12,38,teal)
- type('QUIRÒFAN  27     /     CARDIOLOGIA',105,73,25,teal,'bold')
+ type('QUIRÒFAN POFABO   /   CARDIOLOGIA',105,73,25,teal,'bold')
  c.save();c.translate(w-283,64);c.strokeStyle=teal;c.lineWidth=4;c.lineJoin='round'
  c.stroke(new Path2D('M0 0 H46 L55 -10 L66 0 H84 L94 13 L107 -26 L119 23 L131 0 H150 Q163 -17 176 0 H194'))
  c.fillStyle=coral;c.fill(new Path2D('M218 16 C181 -9 211 -25 218 -12 C228 -25 255 -9 218 16'));c.restore()

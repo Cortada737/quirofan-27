@@ -613,7 +613,9 @@ window.heartView=(p,step,s,stress,rate,ox,bp,low)=>{
   paint()
  }
  const out=q('output')
- out.textContent='FC   '+Math.round(rate)+' bpm\nSpO₂   '+Math.round(ox)+' %\nPA   '+Math.round(bp)+'/'+Math.round(low)+'\n'+(stress>45?'Sanz · Alerta':stress>29?'En descens':'Estable')+'\nSanz: '+Math.min(62,Math.floor(stress))+'/62'
+ out.textContent='FC   '+Math.round(rate)+' bpm\nSpO₂   '+Math.round(ox)+' %\nPA   '+Math.round(bp)+'/'+Math.round(low)+'\n'+(stress>45?'Sanz · Alerta':stress>29?'En descens':'Estable')
+ // Once Sanz has intervened, the risk counter stays at zero and is no longer relevant.
+ if(stress>0)out.textContent+='\nSanz: '+Math.min(62,Math.floor(stress))+'/62'
  out.style.color=stress>45?'#ff8b79':stress>29?'#ffcf68':mint
  pulse(dt,rate)
  const result=cmd||(bad?5:0);cmd=0;return result
